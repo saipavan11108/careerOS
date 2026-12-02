@@ -1,0 +1,8 @@
+{
+  "name": "CareerOS",
+  "description": "An intelligent, connected Career Operating System for university students that transforms career confusion into a unified, step-by-step execution plan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

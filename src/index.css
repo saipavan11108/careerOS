@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-alabaster: #FAF9F6;
+  --color-paper: #FFFFFF;
+  --color-stone-subtle: #F4F2ED;
+  --color-ink: #18181B;
+  --color-ink-muted: #52525B;
+  --color-ink-subtle: #71717A;
+  --color-border-crisp: #E4E4E7;
+  --color-terracotta: #D97706;
+  --color-terracotta-dark: #B45309;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F2ED;
+  --border-crisp: #E4E4E7;
+  --text-primary: #18181B;
+  --text-muted: #52525B;
+  --text-subtle: #71717A;
+  --scrollbar-thumb: #D4D4D8;
+  --scrollbar-thumb-hover: #A1A1AA;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #111113;
+  --bg-surface: #18181B;
+  --bg-subtle: #222226;
+  --border-crisp: #27272A;
+  --text-primary: #FAFAFA;
+  --text-muted: #A1A1AA;
+  --text-subtle: #71717A;
+  --scrollbar-thumb: #3F3F46;
+  --scrollbar-thumb-hover: #52525B;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbars for workspace panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Always render the Module 6 Resume Sheet on crisp light paper when printing / exporting PDF */
+@media print {
+  html, body {
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+    color-scheme: light !important;
+  }
+
+  .resume-print-sheet {
+    background-color: #FFFFFF !important;
+    color: #18181B !important;
+    border-color: #E4E4E7 !important;
+  }
+
+  .resume-print-sheet * {
+    color: #18181B !important;
+    border-color: #E4E4E7 !important;
+  }
+}
