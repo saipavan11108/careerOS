@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, CheckCircle2, AlertCircle, Link2, Radio } from 'lucide-react';
 import {
+  triggerN8nWorkflow,
+} from '../services/n8nService';
+import {
   BackendMode,
   ConnectionStatus,
-  postToN8nWebhook,
-} from '../utils/n8n';
+} from '../types/careeros';
 
 interface N8nConfigModalProps {
   isOpen: boolean;
@@ -40,6 +42,17 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
     }
   }, [isOpen, initialUrl, initialMode, initialStatus]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleUrlChange = (val: string) => {
@@ -66,7 +79,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
     setTesting(true);
     setStatusDetail('');
 
-    const result = await postToN8nWebhook(trimmed, 'PING', {
+    const result = await triggerN8nWorkflow(trimmed, 'PING', {
       source: 'CareerOS',
     });
 
@@ -96,7 +109,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
         {/* Header */}
         <div className="px-5 py-4 border-b border-[#E4E4E7] dark:border-[#27272A] bg-[#FAF9F6] dark:bg-[#111113] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Link2 className="w-4 h-4 text-[#D97706] dark:text-[#F59E0B]" />
+            <Link2 className="w-4 h-4 text-[#B45309] dark:text-[#F59E0B]" aria-hidden="true" />
             <div>
               <h2
                 id="n8n-modal-title"
@@ -104,7 +117,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
               >
                 n8n Backend Configuration
               </h2>
-              <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <p className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                 Route CareerOS intelligence events to your n8n Production Webhook
               </p>
             </div>
@@ -113,10 +126,10 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] rounded-md transition-colors"
+            className="p-1.5 text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             aria-label="Close n8n configuration"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -128,7 +141,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
               <span className="text-xs font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                 Execution Mode
               </span>
-              <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+              <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                 {mode === 'live'
                   ? 'POST requests sent to n8n webhook'
                   : 'Built-in CareerOS local + Gemini engine'}
@@ -138,8 +151,9 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F4F2ED] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg">
               <button
                 type="button"
+                aria-pressed={mode === 'demo'}
                 onClick={() => handleModeChange('demo')}
-                className={`px-3 py-2 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-2 text-xs font-medium rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                   mode === 'demo'
                     ? 'bg-[#FFFFFF] dark:bg-[#222226] text-[#18181B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#3F3F46]'
                     : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] border border-transparent'
@@ -149,14 +163,15 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'live'}
                 onClick={() => handleModeChange('live')}
-                className={`px-3 py-2 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                className={`px-3 py-2 text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                   mode === 'live'
                     ? 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] border border-[#18181B] dark:border-[#FAFAFA]'
                     : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] border border-transparent'
                 }`}
               >
-                <Radio className="w-3 h-3" />
+                <Radio className="w-3 h-3" aria-hidden="true" />
                 <span>Live n8n Mode</span>
               </button>
             </div>
@@ -176,11 +191,11 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
               value={urlInput}
               onChange={(e) => handleUrlChange(e.target.value)}
               placeholder="https://your-n8n-instance.app.n8n.cloud/webhook/careeros"
-              className="w-full px-3 py-2 text-xs font-mono bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#A1A1AA] dark:placeholder:text-[#71717A] focus:outline-none focus:border-[#D97706]"
+              className="w-full px-3 py-2 text-xs font-mono bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#52525B] dark:placeholder:text-[#A1A1AA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             />
-            <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+            <p className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
               Saved automatically in <span className="font-mono">localStorage</span> under{' '}
-              <span className="font-mono text-[#52525B] dark:text-[#D4D4D8]">careeros_n8n_url</span>.
+              <span className="font-mono text-[#18181B] dark:text-[#D4D4D8]">careeros_n8n_url</span>.
             </p>
           </div>
 
@@ -190,22 +205,22 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
               type="button"
               onClick={handleTestConnection}
               disabled={testing}
-              className="px-4 py-2 bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs font-medium rounded-md transition-colors flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
+              className="px-4 py-2 bg-[#D97706] hover:bg-[#F59E0B] text-[#18181B] text-xs font-semibold rounded-md transition-colors flex items-center gap-2 disabled:opacity-50 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             >
-              {testing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {testing && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
               <span>{testing ? 'Pinging Webhook...' : 'Test Connection'}</span>
             </button>
 
             {status === 'connected' && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] dark:bg-emerald-950/50 border border-[#86EFAC] dark:border-emerald-700/50 text-xs font-medium text-[#166534] dark:text-emerald-300">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] dark:text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#15803D] dark:text-emerald-400" aria-hidden="true" />
                 <span>{statusDetail || 'Connected (200 OK)'}</span>
               </span>
             )}
 
             {status === 'error' && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEE2E2] dark:bg-red-950/50 border border-[#FCA5A5] dark:border-red-800/60 text-xs font-medium text-[#991B1B] dark:text-red-300 max-w-full">
-                <AlertCircle className="w-3.5 h-3.5 text-[#DC2626] dark:text-red-400 shrink-0" />
+                <AlertCircle className="w-3.5 h-3.5 text-[#B91C1C] dark:text-red-400 shrink-0" aria-hidden="true" />
                 <span className="truncate">{statusDetail || 'Connection Error'}</span>
               </span>
             )}
@@ -229,7 +244,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-[#E4E4E7] dark:border-[#27272A] bg-[#FAF9F6] dark:bg-[#111113] flex items-center justify-between">
-          <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
             {mode === 'live' && !urlInput.trim()
               ? 'Paste a webhook URL to activate live requests.'
               : mode === 'live'
@@ -239,7 +254,7 @@ export const N8nConfigModal: React.FC<N8nConfigModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors"
+            className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
             Done
           </button>

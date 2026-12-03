@@ -1,228 +1,26 @@
 import {
   LearnItem,
-  Milestone,
-  ProjectSuggestion,
-  StudentProfileState,
+  RoadmapMilestone,
+  StudentState,
   TrackId,
-} from '../types/career';
+} from '../types/careeros';
 
-export const INTEREST_OPTIONS: Array<{ id: string; label: string; detail: string }> = [
-  {
-    id: 'product-ui',
-    label: 'Product Interfaces & UX',
-    detail: 'Interactive web tools, state machines, design systems',
-  },
-  {
-    id: 'ai-pipelines',
-    label: 'AI Pipelines & Retrieval',
-    detail: 'LLM orchestration, embeddings, evaluation harnesses',
-  },
-  {
-    id: 'distributed-backends',
-    label: 'Distributed Backends & APIs',
-    detail: 'High-throughput services, queues, rate limiting',
-  },
-  {
-    id: 'databases',
-    label: 'Databases & Query Engines',
-    detail: 'Indexing, transactions, query optimization, storage',
-  },
-  {
-    id: 'cloud-devops',
-    label: 'Cloud & Reliability',
-    detail: 'Containers, observability, Linux internals, SLOs',
-  },
-  {
-    id: 'embedded-edge',
-    label: 'Embedded & Robotics',
-    detail: 'C++, firmware loops, sensor fusion, edge compute',
-  },
-];
-
-export const SKILL_CATALOG: string[] = [
-  'Python',
-  'TypeScript',
-  'React',
-  'Node.js',
-  'SQL',
-  'PostgreSQL',
-  'REST APIs',
-  'Git & CLI',
-  'Docker',
-  'Go',
-  'Linux',
-  'PyTorch',
-  'Vector Search',
-  'C++',
-  'System Design',
-];
-
-export const PROOF_OF_WORK_CATALOG: ProjectSuggestion[] = [
-  {
-    id: 'pow-cli-log',
-    title: 'Build a CLI Log Analyzer & Latency Percentile Tool',
-    outcome:
-      'Stream-parses gigabyte Nginx/JSON access logs in <1.5s to output p50/p95/p99 latency histograms and anomaly spikes.',
-    requiredSkill: 'Git & CLI',
-    stack: ['TypeScript', 'Node.js Streams', 'CLI'],
-    suggestedMetric: 'Parses 1M log lines in 1.1s · Zero external runtime deps',
-    estimatedHours: 6,
-    trackId: 'fullstack-product',
-  },
-  {
-    id: 'pow-ts-state',
-    title: 'Build a Type-Safe Offline-First Sync Queue Engine',
-    outcome:
-      'Implemented a deterministic mutation queue with conflict resolution and exponential retry in strict TypeScript.',
-    requiredSkill: 'TypeScript',
-    stack: ['TypeScript', 'IndexedDB', 'Vitest'],
-    suggestedMetric: '100% deterministic replay across 40+ edge-case tests',
-    estimatedHours: 7,
-    trackId: 'fullstack-product',
-  },
-  {
-    id: 'pow-react-cmd',
-    title: 'Build a Keyboard-First Command Palette & Virtualized Grid',
-    outcome:
-      'Engineered a 60fps virtualized data table supporting 25,000 rows and fuzzy command navigation.',
-    requiredSkill: 'React',
-    stack: ['React', 'TypeScript', 'Virtualization'],
-    suggestedMetric: '60fps scroll on 25k rows · <12ms keystroke filter',
-    estimatedHours: 8,
-    trackId: 'fullstack-product',
-  },
-  {
-    id: 'pow-pg-inspector',
-    title: 'Build a Postgres Slow-Query & B-Tree Index Advisor',
-    outcome:
-      'Captures EXPLAIN ANALYZE query plans and flags sequential scans with concrete composite index recommendations.',
-    requiredSkill: 'PostgreSQL',
-    stack: ['PostgreSQL', 'TypeScript', 'Node.js'],
-    suggestedMetric: 'Cut simulated p95 query latency by 68% across 12 tables',
-    estimatedHours: 9,
-    trackId: 'fullstack-product',
-  },
-  {
-    id: 'pow-rest-relay',
-    title: 'Build a Rate-Limited Webhook Relay with Idempotency Keys',
-    outcome:
-      'Designed an Express/Postgres webhook dispatcher using token-bucket rate limiting and dead-letter replay.',
-    requiredSkill: 'REST APIs',
-    stack: ['Node.js', 'REST APIs', 'PostgreSQL'],
-    suggestedMetric: 'Handles 800 req/s burst · Zero duplicate deliveries',
-    estimatedHours: 8,
-    trackId: 'fullstack-product',
-  },
-  {
-    id: 'pow-docker-runner',
-    title: 'Build a Zero-Downtime Local Preview Container Orchestrator',
-    outcome:
-      'Automated multi-stage Docker builds with health-checked blue/green container swaps via a lightweight CLI.',
-    requiredSkill: 'Docker',
-    stack: ['Docker', 'Linux', 'Bash'],
-    suggestedMetric: '48% smaller image size · <2s container cutover',
-    estimatedHours: 7,
-    trackId: 'cloud-infra',
-  },
-  {
-    id: 'pow-sql-ledger',
-    title: 'Build an Append-Only Double-Entry Ledger Engine in SQL',
-    outcome:
-      'Enforced ACID balance invariants and serializable transfers using SQL triggers and check constraints.',
-    requiredSkill: 'SQL',
-    stack: ['SQL', 'PostgreSQL', 'Python'],
-    suggestedMetric: '0 race-condition anomalies under 50 concurrent workers',
-    estimatedHours: 6,
-    trackId: 'applied-ai',
-  },
-  {
-    id: 'pow-rag-eval',
-    title: 'Build a Hybrid BM25 + Vector Retrieval Evaluation Harness',
-    outcome:
-      'Benchmarked chunking strategies and rerankers on 200 technical docs using Recall@5 and MRR metrics.',
-    requiredSkill: 'Vector Search',
-    stack: ['Python', 'Vector Search', 'FastAPI'],
-    suggestedMetric: '+24% Recall@5 over naive cosine chunking',
-    estimatedHours: 10,
-    trackId: 'applied-ai',
-  },
-  {
-    id: 'pow-pytorch-prof',
-    title: 'Build a Mini-Batch Inference Profiler & Quantization Benchmark',
-    outcome:
-      'Measured FP32 vs INT8 memory footprint and throughput trade-offs across transformer attention layers.',
-    requiredSkill: 'PyTorch',
-    stack: ['Python', 'PyTorch', 'NumPy'],
-    suggestedMetric: '2.1x faster batch inference at <0.4% accuracy delta',
-    estimatedHours: 9,
-    trackId: 'applied-ai',
-  },
-  {
-    id: 'pow-go-load',
-    title: 'Build a Concurrent HTTP Load Generator with HDR Histograms',
-    outcome:
-      'Built a worker-pool load tester in Go reporting tail latency percentiles and socket saturation metrics.',
-    requiredSkill: 'Go',
-    stack: ['Go', 'Linux', 'HTTP/2'],
-    suggestedMetric: 'Generates 35k req/sec from a single 4-core laptop',
-    estimatedHours: 8,
-    trackId: 'cloud-infra',
-  },
-  {
-    id: 'pow-linux-ebpf',
-    title: 'Build a Process Syscall & TCP Retransmit Monitor',
-    outcome:
-      'Tracked per-container socket drops and file-descriptor leaks using /proc and Linux tracepoints.',
-    requiredSkill: 'Linux',
-    stack: ['Linux', 'Go', 'Systems'],
-    suggestedMetric: '<0.5% CPU monitoring overhead under load',
-    estimatedHours: 9,
-    trackId: 'cloud-infra',
-  },
-  {
-    id: 'pow-sys-cache',
-    title: 'Build a Sharded Consistent-Hash In-Memory Cache Server',
-    outcome:
-      'Implemented LRU eviction, virtual ring nodes, and graceful shard rebalancing with gRPC health probes.',
-    requiredSkill: 'System Design',
-    stack: ['Go', 'System Design', 'Docker'],
-    suggestedMetric: '94% cache hit ratio with <4% key movement on rebalance',
-    estimatedHours: 10,
-    trackId: 'cloud-infra',
-  },
-  {
-    id: 'pow-cpp-ring',
-    title: 'Build a Lock-Free SPSC Ring Buffer for Sensor Telemetry',
-    outcome:
-      'Implemented cache-line-aligned atomic circular buffers in C++20 for deterministic real-time ingestion.',
-    requiredSkill: 'C++',
-    stack: ['C++', 'Linux', 'CMake'],
-    suggestedMetric: '12M messages/sec with zero heap allocations',
-    estimatedHours: 9,
-    trackId: 'embedded-robotics',
-  },
-  {
-    id: 'pow-python-ast',
-    title: 'Build a Python AST Dead-Code & Complexity Linter CLI',
-    outcome:
-      'Walked Python abstract syntax trees to flag cyclomatic hotspots and unused imports in CI pipelines.',
-    requiredSkill: 'Python',
-    stack: ['Python', 'AST', 'Git & CLI'],
-    suggestedMetric: 'Scans 40k LOC in 320ms · Exports SARIF report',
-    estimatedHours: 5,
-    trackId: 'applied-ai',
-  },
-];
-
+/**
+ * Generates a tailored set of Roadmap milestones and gap-mapped Learn items
+ * for the chosen engineering track, automatically marking already-mastered skills (>=75%) complete.
+ */
 export function generateTrackBlueprint(
   trackId: TrackId,
-  existingSkills: StudentProfileState['skills']
+  existingSkills: StudentState['skills']
 ): {
-  milestones: Milestone[];
+  milestones: RoadmapMilestone[];
   learnQueue: LearnItem[];
 } {
-  const skillMap = new Map(existingSkills.map((s) => [s.name.toLowerCase(), s.level]));
-  const hasMastered = (skill: string) => (skillMap.get(skill.toLowerCase()) ?? 0) >= 75;
+  const skillMap = new Map(
+    existingSkills.map((s) => [s.name.toLowerCase(), s.level])
+  );
+  const hasMastered = (skill: string) =>
+    (skillMap.get(skill.toLowerCase()) ?? 0) >= 75;
 
   switch (trackId) {
     case 'applied-ai':
@@ -236,7 +34,8 @@ export function generateTrackBlueprint(
             hours: 1,
             connectedModule: 'discover',
             unlocks: 'AI & Data Systems Roadmap',
-            whyMatters: 'Focuses your projects on measurable retrieval and model evaluation rather than wrapper demos.',
+            whyMatters:
+              'Focuses your projects on measurable retrieval and model evaluation rather than wrapper demos.',
             trackId,
           },
           {
@@ -247,7 +46,8 @@ export function generateTrackBlueprint(
             hours: 4,
             connectedModule: 'learn',
             unlocks: 'Hybrid Retrieval Pipeline Build',
-            whyMatters: 'Production AI systems spend 70% of engineering effort on clean data retrieval and filtering.',
+            whyMatters:
+              'Production AI systems spend 70% of engineering effort on clean data retrieval and filtering.',
             trackId,
           },
           {
@@ -258,7 +58,8 @@ export function generateTrackBlueprint(
             hours: 10,
             connectedModule: 'build',
             unlocks: 'Verified Applied AI Proof-of-Work',
-            whyMatters: 'Showing Recall@5 benchmarks proves engineering rigor over prompt-only prototypes.',
+            whyMatters:
+              'Showing Recall@5 benchmarks proves engineering rigor over prompt-only prototypes.',
             trackId,
           },
           {
@@ -269,7 +70,8 @@ export function generateTrackBlueprint(
             hours: 9,
             connectedModule: 'learn',
             unlocks: 'ML Engineering Internship Readiness',
-            whyMatters: 'Demonstrates memory and latency awareness expected in applied ML interviews.',
+            whyMatters:
+              'Demonstrates memory and latency awareness expected in applied ML interviews.',
             trackId,
           },
         ],
@@ -284,8 +86,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Real Python Systems',
             roadmapGap: 'Foundation for high-throughput data ingestion scripts',
-            unlockedProjectTitle: 'Build a Python AST Dead-Code & Complexity Linter CLI',
-            whyMatters: 'Clean typed Python prevents silent schema drift in ML pipelines.',
+            unlockedProjectTitle:
+              'Build a Python AST Dead-Code & Complexity Linter CLI',
+            whyMatters:
+              'Clean typed Python prevents silent schema drift in ML pipelines.',
           },
           {
             id: `bp-${trackId}-l2`,
@@ -297,8 +101,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'SQLBolt + Postgres',
             roadmapGap: 'Closes SQL data modeling gap in Milestone 2',
-            unlockedProjectTitle: 'Build an Append-Only Double-Entry Ledger Engine in SQL',
-            whyMatters: 'Required for feature stores, evaluation datasets, and data engineering screens.',
+            unlockedProjectTitle:
+              'Build an Append-Only Double-Entry Ledger Engine in SQL',
+            whyMatters:
+              'Required for feature stores, evaluation datasets, and data engineering screens.',
           },
           {
             id: `bp-${trackId}-l3`,
@@ -310,8 +116,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Retrieval Engineering Guide',
             roadmapGap: 'Unlocks Milestone 3 retrieval evaluation build',
-            unlockedProjectTitle: 'Build a Hybrid BM25 + Vector Retrieval Evaluation Harness',
-            whyMatters: 'Teaches how to measure retrieval precision rather than guessing.',
+            unlockedProjectTitle:
+              'Build a Hybrid BM25 + Vector Retrieval Evaluation Harness',
+            whyMatters:
+              'Teaches how to measure retrieval precision rather than guessing.',
           },
           {
             id: `bp-${trackId}-l4`,
@@ -323,8 +131,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'PyTorch Internals Lab',
             roadmapGap: 'Closes ML Systems gap in Milestone 4',
-            unlockedProjectTitle: 'Build a Mini-Batch Inference Profiler & Quantization Benchmark',
-            whyMatters: 'Directly tested in ML Systems and Applied AI internship loops.',
+            unlockedProjectTitle:
+              'Build a Mini-Batch Inference Profiler & Quantization Benchmark',
+            whyMatters:
+              'Directly tested in ML Systems and Applied AI internship loops.',
           },
         ],
       };
@@ -340,7 +150,8 @@ export function generateTrackBlueprint(
             hours: 1,
             connectedModule: 'discover',
             unlocks: 'Infrastructure & Backend Roadmap',
-            whyMatters: 'Shifts focus from UI frameworks to concurrency, containers, and reliability.',
+            whyMatters:
+              'Shifts focus from UI frameworks to concurrency, containers, and reliability.',
             trackId,
           },
           {
@@ -351,18 +162,21 @@ export function generateTrackBlueprint(
             hours: 4.5,
             connectedModule: 'learn',
             unlocks: 'Database Reliability Proof-of-Work',
-            whyMatters: 'Backend bottlenecks almost always originate in lock contention or unindexed queries.',
+            whyMatters:
+              'Backend bottlenecks almost always originate in lock contention or unindexed queries.',
             trackId,
           },
           {
             id: `bp-${trackId}-m3`,
-            title: 'Ship a Concurrent HTTP Load Generator or Container Orchestrator',
+            title:
+              'Ship a Concurrent HTTP Load Generator or Container Orchestrator',
             horizon: 'Next 30 Days',
             status: 'todo',
             hours: 8,
             connectedModule: 'build',
             unlocks: 'Verified Systems Benchmark in Identity',
-            whyMatters: 'Quantified ops/sec and p99 metrics distinguish infrastructure interns immediately.',
+            whyMatters:
+              'Quantified ops/sec and p99 metrics distinguish infrastructure interns immediately.',
             trackId,
           },
           {
@@ -373,7 +187,8 @@ export function generateTrackBlueprint(
             hours: 10,
             connectedModule: 'jobs',
             unlocks: 'Cloud & SRE Summer Internship Readiness',
-            whyMatters: 'Mirrors the core capacity and failure-mode questions asked by Cloudflare and Stripe.',
+            whyMatters:
+              'Mirrors the core capacity and failure-mode questions asked by Cloudflare and Stripe.',
             trackId,
           },
         ],
@@ -388,8 +203,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Effective Go Lab',
             roadmapGap: 'Primary systems language for Milestone 3',
-            unlockedProjectTitle: 'Build a Concurrent HTTP Load Generator with HDR Histograms',
-            whyMatters: 'Go is the standard language across cloud-native tooling and infrastructure teams.',
+            unlockedProjectTitle:
+              'Build a Concurrent HTTP Load Generator with HDR Histograms',
+            whyMatters:
+              'Go is the standard language across cloud-native tooling and infrastructure teams.',
           },
           {
             id: `bp-${trackId}-l2`,
@@ -401,8 +218,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Postgres Mastery',
             roadmapGap: 'Closes database bottleneck gap in Milestone 2',
-            unlockedProjectTitle: 'Build a Postgres Slow-Query & B-Tree Index Advisor',
-            whyMatters: 'Eliminates N+1 and lock-contention bugs in production backends.',
+            unlockedProjectTitle:
+              'Build a Postgres Slow-Query & B-Tree Index Advisor',
+            whyMatters:
+              'Eliminates N+1 and lock-contention bugs in production backends.',
           },
           {
             id: `bp-${trackId}-l3`,
@@ -414,7 +233,8 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Cloud Native Labs',
             roadmapGap: 'Required for reproducible infrastructure deployments',
-            unlockedProjectTitle: 'Build a Zero-Downtime Local Preview Container Orchestrator',
+            unlockedProjectTitle:
+              'Build a Zero-Downtime Local Preview Container Orchestrator',
             whyMatters: 'Proves you ship deterministic services across dev and prod.',
           },
           {
@@ -427,8 +247,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Distributed Systems Notes',
             roadmapGap: 'Prepares you for Milestone 4 architecture build',
-            unlockedProjectTitle: 'Build a Sharded Consistent-Hash In-Memory Cache Server',
-            whyMatters: 'Core system design vocabulary tested in backend intern interviews.',
+            unlockedProjectTitle:
+              'Build a Sharded Consistent-Hash In-Memory Cache Server',
+            whyMatters:
+              'Core system design vocabulary tested in backend intern interviews.',
           },
         ],
       };
@@ -444,7 +266,8 @@ export function generateTrackBlueprint(
             hours: 1,
             connectedModule: 'discover',
             unlocks: 'Firmware & Edge Systems Roadmap',
-            whyMatters: 'Concentrates effort on deterministic C++, Linux tooling, and real-time constraints.',
+            whyMatters:
+              'Concentrates effort on deterministic C++, Linux tooling, and real-time constraints.',
             trackId,
           },
           {
@@ -455,7 +278,8 @@ export function generateTrackBlueprint(
             hours: 5,
             connectedModule: 'learn',
             unlocks: 'Lock-Free Telemetry Buffer Build',
-            whyMatters: 'Embedded interviews test pointer lifetime, zero-allocation paths, and cache alignment.',
+            whyMatters:
+              'Embedded interviews test pointer lifetime, zero-allocation paths, and cache alignment.',
             trackId,
           },
           {
@@ -466,7 +290,8 @@ export function generateTrackBlueprint(
             hours: 9,
             connectedModule: 'build',
             unlocks: 'Verified Low-Level Proof-of-Work',
-            whyMatters: 'Benchmarked throughput and zero-heap guarantees prove real systems mastery.',
+            whyMatters:
+              'Benchmarked throughput and zero-heap guarantees prove real systems mastery.',
             trackId,
           },
           {
@@ -477,7 +302,8 @@ export function generateTrackBlueprint(
             hours: 8,
             connectedModule: 'opportunities',
             unlocks: 'Firmware & Robotics Internships',
-            whyMatters: 'Bridges classroom OS theory with physical hardware constraints.',
+            whyMatters:
+              'Bridges classroom OS theory with physical hardware constraints.',
             trackId,
           },
         ],
@@ -492,8 +318,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Systems C++ Workshop',
             roadmapGap: 'Core prerequisite for Milestone 2 & 3',
-            unlockedProjectTitle: 'Build a Lock-Free SPSC Ring Buffer for Sensor Telemetry',
-            whyMatters: 'Deterministic memory management is non-negotiable in firmware and robotics.',
+            unlockedProjectTitle:
+              'Build a Lock-Free SPSC Ring Buffer for Sensor Telemetry',
+            whyMatters:
+              'Deterministic memory management is non-negotiable in firmware and robotics.',
           },
           {
             id: `bp-${trackId}-l2`,
@@ -505,8 +333,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Linux Systems Manual',
             roadmapGap: 'Unlocks low-overhead edge profiling',
-            unlockedProjectTitle: 'Build a Process Syscall & TCP Retransmit Monitor',
-            whyMatters: 'Essential for debugging embedded Linux targets and robotics compute nodes.',
+            unlockedProjectTitle:
+              'Build a Process Syscall & TCP Retransmit Monitor',
+            whyMatters:
+              'Essential for debugging embedded Linux targets and robotics compute nodes.',
           },
           {
             id: `bp-${trackId}-l3`,
@@ -518,8 +348,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Missing Semester Lab',
             roadmapGap: 'Streamlines firmware build/flash workflows',
-            unlockedProjectTitle: 'Build a CLI Log Analyzer & Latency Percentile Tool',
-            whyMatters: 'Speeds up telemetry log inspection during hardware test runs.',
+            unlockedProjectTitle:
+              'Build a CLI Log Analyzer & Latency Percentile Tool',
+            whyMatters:
+              'Speeds up telemetry log inspection during hardware test runs.',
           },
         ],
       };
@@ -536,7 +368,8 @@ export function generateTrackBlueprint(
             hours: 1,
             connectedModule: 'discover',
             unlocks: 'Targeted Product Engineering Roadmap',
-            whyMatters: 'Aligns your builds around end-to-end shipped products rather than isolated tutorials.',
+            whyMatters:
+              'Aligns your builds around end-to-end shipped products rather than isolated tutorials.',
             trackId,
           },
           {
@@ -547,7 +380,8 @@ export function generateTrackBlueprint(
             hours: 4.5,
             connectedModule: 'learn',
             unlocks: 'Backend Data Layer & Internship Match Boost',
-            whyMatters: 'Closes the single most common database gap on product engineering internship screens.',
+            whyMatters:
+              'Closes the single most common database gap on product engineering internship screens.',
             trackId,
           },
           {
@@ -558,7 +392,8 @@ export function generateTrackBlueprint(
             hours: 8,
             connectedModule: 'build',
             unlocks: 'Verified Proof-of-Work Synced to Identity',
-            whyMatters: 'Real engineering utilities with latency metrics convert far better than generic clone apps.',
+            whyMatters:
+              'Real engineering utilities with latency metrics convert far better than generic clone apps.',
             trackId,
           },
           {
@@ -569,7 +404,8 @@ export function generateTrackBlueprint(
             hours: 8,
             connectedModule: 'jobs',
             unlocks: 'Full-Stack Summer Internship Readiness',
-            whyMatters: 'Demonstrates full ownership from React UI down to resilient API delivery.',
+            whyMatters:
+              'Demonstrates full ownership from React UI down to resilient API delivery.',
             trackId,
           },
         ],
@@ -584,8 +420,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Total TypeScript Core',
             roadmapGap: 'Core type-safety layer for Milestone 3',
-            unlockedProjectTitle: 'Build a Type-Safe Offline-First Sync Queue Engine',
-            whyMatters: 'Prevents runtime state bugs across complex multi-pane interfaces.',
+            unlockedProjectTitle:
+              'Build a Type-Safe Offline-First Sync Queue Engine',
+            whyMatters:
+              'Prevents runtime state bugs across complex multi-pane interfaces.',
           },
           {
             id: `bp-${trackId}-l2`,
@@ -597,8 +435,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'React Architecture Patterns',
             roadmapGap: 'Frontend craft benchmark for product teams',
-            unlockedProjectTitle: 'Build a Keyboard-First Command Palette & Virtualized Grid',
-            whyMatters: 'Proves you can build responsive, high-density tools without jank.',
+            unlockedProjectTitle:
+              'Build a Keyboard-First Command Palette & Virtualized Grid',
+            whyMatters:
+              'Proves you can build responsive, high-density tools without jank.',
           },
           {
             id: `bp-${trackId}-l3`,
@@ -610,8 +450,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'Postgres Mastery',
             roadmapGap: 'Directly closes Milestone 2 database gap',
-            unlockedProjectTitle: 'Build a Postgres Slow-Query & B-Tree Index Advisor',
-            whyMatters: 'Separates full-stack engineers from frontend-only applicants.',
+            unlockedProjectTitle:
+              'Build a Postgres Slow-Query & B-Tree Index Advisor',
+            whyMatters:
+              'Separates full-stack engineers from frontend-only applicants.',
           },
           {
             id: `bp-${trackId}-l4`,
@@ -623,8 +465,10 @@ export function generateTrackBlueprint(
             trackId,
             provider: 'API Engineering Guide',
             roadmapGap: 'Unlocks Milestone 4 webhook relay build',
-            unlockedProjectTitle: 'Build a Rate-Limited Webhook Relay with Idempotency Keys',
-            whyMatters: 'Shows you design resilient APIs under retries and burst traffic.',
+            unlockedProjectTitle:
+              'Build a Rate-Limited Webhook Relay with Idempotency Keys',
+            whyMatters:
+              'Shows you design resilient APIs under retries and burst traffic.',
           },
         ],
       };

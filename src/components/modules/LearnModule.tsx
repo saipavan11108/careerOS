@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Check, Search, BookOpen, ArrowRight, Hammer } from 'lucide-react';
-import { StudentProfileState } from '../../types/career';
+import { StudentState } from '../../types/careeros';
 
 interface LearnModuleProps {
-  profile: StudentProfileState;
+  profile: StudentState;
   onToggleLearnItem: (id: string) => void;
   onAskAgent: (prompt: string) => void;
   onNavigateBuild: () => void;
@@ -40,7 +40,7 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7] dark:border-[#27272A]">
         <div>
-          <div className="text-xs font-medium text-[#D97706] dark:text-[#F59E0B] mb-1">
+          <div className="text-xs font-semibold text-[#B45309] dark:text-[#F59E0B] mb-1">
             03. Learn &amp; Upskill · Gap-Mapped Skill Cards
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B] dark:text-[#FAFAFA] text-balance">
@@ -55,18 +55,18 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
           <button
             type="button"
             onClick={onNavigateBuild}
-            className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
-            <Hammer className="w-3.5 h-3.5" />
+            <Hammer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Unlocked Builds</span>
           </button>
           <button
             type="button"
             onClick={onNavigateJobs}
-            className="px-3.5 py-2 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            className="px-3.5 py-2 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
             <span>Job Match</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -77,7 +77,7 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
           <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA]">
             Live Skill Proficiency
           </h2>
-          <span className="text-xs text-[#71717A] dark:text-[#A1A1AA] font-mono tabular-nums">
+          <span className="text-xs text-[#52525B] dark:text-[#A1A1AA] font-mono tabular-nums">
             {completedCount}/{profile.learnQueue.length} skills completed
           </span>
         </div>
@@ -98,7 +98,7 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
                       ? 'bg-[#18181B] dark:bg-[#FAFAFA]'
                       : skill.level >= 55
                       ? 'bg-[#D97706]'
-                      : 'bg-[#A1A1AA] dark:bg-[#52525B]'
+                      : 'bg-[#71717A] dark:bg-[#52525B]'
                   }`}
                   style={{ width: `${skill.level}%` }}
                 />
@@ -121,8 +121,9 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
             <button
               key={tab.id}
               type="button"
+              aria-pressed={filter === tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                 filter === tab.id
                   ? 'bg-[#FFFFFF] dark:bg-[#222226] text-[#18181B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#3F3F46]'
                   : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] border border-transparent'
@@ -134,103 +135,114 @@ export const LearnModule: React.FC<LearnModuleProps> = ({
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2" />
+          <label htmlFor="learn-search-input" className="sr-only">
+            Filter skills or titles
+          </label>
+          <Search className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
+            id="learn-search-input"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by skill or title..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#D97706]"
+            aria-label="Filter by skill or title"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#52525B] dark:placeholder:text-[#A1A1AA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           />
         </div>
       </div>
 
       {/* Learn Cards List */}
-      <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg divide-y divide-[#E4E4E7] dark:divide-[#27272A]">
-        {filteredItems.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#71717A] dark:text-[#A1A1AA]">
-            No skill cards match your current filter.
-          </div>
-        ) : (
-          filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4 hover:bg-[#FAF9F6]/60 dark:hover:bg-[#222226]/50 transition-colors"
-            >
-              <div className="space-y-2 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#71717A] dark:text-[#A1A1AA]">
-                  <span className="font-semibold text-[#D97706] dark:text-[#F59E0B]">{item.skillTag}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.format}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.provider}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA] font-medium">
-                    Est. {item.durationHours}h
-                  </span>
-                </div>
-
-                <h3 className="text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA] flex items-center gap-2">
-                  <BookOpen className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
-                  <span>{item.title}</span>
-                </h3>
-
-                <div className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                  <span className="font-semibold text-[#18181B] dark:text-[#FAFAFA]">Why you need this: </span>
-                  {item.whyMatters}
-                </div>
-
-                <div className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {item.roadmapGap && (
-                    <span>
-                      Roadmap gap: <span className="text-[#18181B] dark:text-[#FAFAFA]">{item.roadmapGap}</span>
-                    </span>
-                  )}
-                  {item.unlockedProjectTitle && (
-                    <span>
-                      {item.completed ? 'Unlocked in Build: ' : 'Unlocks in Build: '}
-                      <button
-                        type="button"
-                        onClick={onNavigateBuild}
-                        className="text-[#D97706] dark:text-[#F59E0B] hover:text-[#B45309] dark:hover:text-[#FBBF24] font-medium underline-offset-2 hover:underline"
-                      >
-                        {item.unlockedProjectTitle}
-                      </button>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onAskAgent(
-                      `Give me a focused study checklist for "${item.title}" (${item.skillTag}) so I can build "${item.unlockedProjectTitle ?? 'a real project'}" next.`
-                    )
-                  }
-                  className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#111113] hover:border-[#D97706] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded-md transition-colors whitespace-nowrap"
-                >
-                  Study Plan
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleLearnItem(item.id)}
-                  className={`px-3.5 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                    item.completed
-                      ? 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7]'
-                      : 'bg-[#D97706] text-[#FFFFFF] hover:bg-[#B45309]'
-                  }`}
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{item.completed ? 'Completed' : 'Mark Completed'}</span>
-                </button>
-              </div>
+      <section aria-labelledby="learn-cards-heading">
+        <h2 id="learn-cards-heading" className="sr-only">
+          Gap-Mapped Skill Cards
+        </h2>
+        <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg divide-y divide-[#E4E4E7] dark:divide-[#27272A]">
+          {filteredItems.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
+              No skill cards match your current filter.
             </div>
-          ))
-        )}
-      </div>
+          ) : (
+            filteredItems.map((item) => (
+              <div
+                key={item.id}
+                className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4 hover:bg-[#FAF9F6]/60 dark:hover:bg-[#222226]/50 transition-colors"
+              >
+                <div className="space-y-2 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                    <span className="font-semibold text-[#B45309] dark:text-[#F59E0B]">{item.skillTag}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.format}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.provider}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA] font-medium">
+                      Est. {item.durationHours}h
+                    </span>
+                  </div>
+
+                  <h3 className="text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA] flex items-center gap-2">
+                    <BookOpen className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA] shrink-0" aria-hidden="true" />
+                    <span>{item.title}</span>
+                  </h3>
+
+                  <div className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                    <span className="font-semibold text-[#18181B] dark:text-[#FAFAFA]">Why you need this: </span>
+                    {item.whyMatters}
+                  </div>
+
+                  <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA] flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {item.roadmapGap && (
+                      <span>
+                        Roadmap gap: <span className="text-[#18181B] dark:text-[#FAFAFA]">{item.roadmapGap}</span>
+                      </span>
+                    )}
+                    {item.unlockedProjectTitle && (
+                      <span>
+                        {item.completed ? 'Unlocked in Build: ' : 'Unlocks in Build: '}
+                        <button
+                          type="button"
+                          onClick={onNavigateBuild}
+                          className="text-[#B45309] dark:text-[#F59E0B] hover:text-[#92400E] dark:hover:text-[#FBBF24] font-semibold underline-offset-2 hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
+                        >
+                          {item.unlockedProjectTitle}
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onAskAgent(
+                        `Give me a focused study checklist for "${item.title}" (${item.skillTag}) so I can build "${item.unlockedProjectTitle ?? 'a real project'}" next.`
+                      )
+                    }
+                    className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#111113] hover:border-[#B45309] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded-md transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
+                  >
+                    Study Plan
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={item.completed}
+                    onClick={() => onToggleLearnItem(item.id)}
+                    className={`px-3.5 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
+                      item.completed
+                        ? 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] font-medium hover:bg-[#27272A] dark:hover:bg-[#E4E4E7]'
+                        : 'bg-[#D97706] text-[#18181B] font-semibold hover:bg-[#F59E0B]'
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{item.completed ? 'Completed' : 'Mark Completed'}</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
     </div>
   );
 };

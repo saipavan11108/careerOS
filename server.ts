@@ -276,7 +276,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`CareerOS server listening on http://localhost:${PORT}`);
+    process.stdout.write(`CareerOS server listening on http://localhost:${PORT}\n`);
   });
 }
 

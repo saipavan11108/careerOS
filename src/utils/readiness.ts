@@ -1,67 +1,25 @@
+import { CAREER_TRACKS } from '../data/mockProfiles';
 import {
+  AutoIdentityResult,
+  CareerTrack,
+  JobMatchResult,
   JobRole,
   MilestoneHorizon,
   ModuleId,
-  ProjectItem,
-  SkillProficiency,
-  StudentProfileState,
-  TrackOption,
+  NextBestActionResult,
+  ReadinessBreakdown,
+  StudentState,
+  TrackFitBreakdown,
   TrajectoryOptions,
-} from '../types/career';
+  VerifiedProject,
+} from '../types/careeros';
 
-export const CAREER_TRACKS: TrackOption[] = [
-  {
-    id: 'fullstack-product',
-    name: 'Product Builder (Full-Stack)',
-    roleTitle: 'Product Builder',
-    tagline: 'End-to-end web systems, APIs, and user-facing product craft.',
-    weights: { systemsVsProduct: 80, theoryVsShipping: 88, soloVsTeam: 70 },
-    interestTags: ['product-ui', 'distributed-backends', 'databases'],
-    coreSkills: ['TypeScript', 'React', 'PostgreSQL', 'Node.js', 'REST APIs'],
-    targetRoles: ['SWE Intern (Product)', 'Frontend Engineering Intern', 'Full-Stack Intern'],
-  },
-  {
-    id: 'applied-ai',
-    name: 'AI Systems Engineer',
-    roleTitle: 'AI Systems Engineer',
-    tagline: 'LLM pipelines, retrieval architectures, and evaluation harnesses.',
-    weights: { systemsVsProduct: 55, theoryVsShipping: 52, soloVsTeam: 55 },
-    interestTags: ['ai-pipelines', 'databases', 'product-ui'],
-    coreSkills: ['Python', 'PyTorch', 'Vector Search', 'SQL', 'FastAPI'],
-    targetRoles: ['ML Engineering Intern', 'Applied AI Intern', 'Data Systems Intern'],
-  },
-  {
-    id: 'cloud-infra',
-    name: 'Cloud Architect & Systems',
-    roleTitle: 'Cloud Architect',
-    tagline: 'High-throughput backends, containers, observability, and reliability.',
-    weights: { systemsVsProduct: 20, theoryVsShipping: 65, soloVsTeam: 45 },
-    interestTags: ['cloud-devops', 'distributed-backends', 'databases'],
-    coreSkills: ['Go', 'Docker', 'PostgreSQL', 'Linux', 'System Design'],
-    targetRoles: ['Backend SWE Intern', 'Infrastructure Intern', 'Site Reliability Intern'],
-  },
-  {
-    id: 'embedded-robotics',
-    name: 'Embedded & Robotics Engineer',
-    roleTitle: 'Embedded Engineer',
-    tagline: 'Firmware, real-time control loops, C++, and edge perception.',
-    weights: { systemsVsProduct: 15, theoryVsShipping: 45, soloVsTeam: 60 },
-    interestTags: ['embedded-edge', 'cloud-devops'],
-    coreSkills: ['C++', 'Linux', 'Git & CLI', 'Python', 'RTOS'],
-    targetRoles: ['Firmware Engineering Intern', 'Robotics Software Intern', 'Embedded Intern'],
-  },
-];
-
-export interface TrackFitBreakdown {
-  overall: number;
-  interestFit: number;
-  skillFit: number;
-  workStyleFit: number;
-}
-
+/**
+ * Computes how well the student's work-style calibration sliders align with a track.
+ */
 export function computeTrackFit(
-  calibration: StudentProfileState['calibration'],
-  track: TrackOption
+  calibration: StudentState['calibration'],
+  track: CareerTrack
 ): number {
   const d1 = Math.abs(calibration.systemsVsProduct - track.weights.systemsVsProduct);
   const d2 = Math.abs(calibration.theoryVsShipping - track.weights.theoryVsShipping);
@@ -70,10 +28,14 @@ export function computeTrackFit(
   return Math.max(24, Math.min(98, Math.round(100 - avgDiff * 0.95)));
 }
 
+/**
+ * Computes a weighted track fit breakdown across Interests (40%), Skill Overlap (30%),
+ * and Work Style alignment (30%).
+ */
 export function computeTrackFitBreakdown(
-  calibration: StudentProfileState['calibration'],
-  skills: StudentProfileState['skills'],
-  track: TrackOption
+  calibration: StudentState['calibration'],
+  skills: StudentState['skills'],
+  track: CareerTrack
 ): TrackFitBreakdown {
   const workStyleFit = computeTrackFit(calibration, track);
 
@@ -87,7 +49,13 @@ export function computeTrackFitBreakdown(
       : Math.min(
           98,
           Math.round(
-            38 + (interestMatches / Math.max(1, Math.min(selectedInterests.length, track.interestTags.length))) * 60
+            38 +
+              (interestMatches /
+                Math.max(
+                  1,
+                  Math.min(selectedInterests.length, track.interestTags.length)
+                )) *
+                60
           )
         );
 
@@ -109,20 +77,18 @@ export function computeTrackFitBreakdown(
   return { overall, interestFit, skillFit, workStyleFit };
 }
 
+/**
+ * Calculates a student's Readiness Match % for a specific internship or job role,
+ * factoring in verified skills, synced projects, track alignment, and optional 90-day trajectory simulations.
+ */
 export function computeJobMatchScore(
-  profile: StudentProfileState,
+  profile: StudentState,
   job: JobRole,
   trajectory?: TrajectoryOptions
-): {
-  score: number;
-  projectedScore: number;
-  matchedSkills: string[];
-  missingSkills: string[];
-  projectsMet: boolean;
-  missingProjectsCount: number;
-  gapHeadline: string;
-} {
-  const skillMap = new Map(profile.skills.map((s) => [s.name.toLowerCase(), s.level]));
+): JobMatchResult {
+  const skillMap = new Map(
+    profile.skills.map((s) => [s.name.toLowerCase(), s.level])
+  );
   const projectSkillSet = new Set<string>();
   const syncedProjects = profile.projects.filter((p) => p.syncedToIdentity);
   for (const p of profile.projects) {
@@ -136,7 +102,15 @@ export function computeJobMatchScore(
   if (trajectory?.shipAiProject) {
     simulatedProjectCount += 1;
     trajectoryBonus += job.trackId === 'applied-ai' ? 8 : 5;
-    for (const sk of ['Python', 'Vector Search', 'REST APIs', 'PostgreSQL', 'TypeScript', 'FastAPI', 'SQL']) {
+    for (const sk of [
+      'Python',
+      'Vector Search',
+      'REST APIs',
+      'PostgreSQL',
+      'TypeScript',
+      'FastAPI',
+      'SQL',
+    ]) {
       projectSkillSet.add(sk.toLowerCase());
     }
   }
@@ -151,7 +125,15 @@ export function computeJobMatchScore(
 
   if (trajectory?.openSourcePr) {
     trajectoryBonus += 8;
-    for (const sk of ['Git & CLI', 'Linux', 'Docker', 'System Design', 'Go', 'PostgreSQL', 'C++']) {
+    for (const sk of [
+      'Git & CLI',
+      'Linux',
+      'Docker',
+      'System Design',
+      'Go',
+      'PostgreSQL',
+      'C++',
+    ]) {
       projectSkillSet.add(sk.toLowerCase());
     }
   }
@@ -170,27 +152,49 @@ export function computeJobMatchScore(
   }
 
   const skillRatio =
-    job.requiredSkills.length > 0 ? matchedSkills.length / job.requiredSkills.length : 1;
-  const projectRatio = Math.min(1, simulatedProjectCount / Math.max(1, job.minProjects));
-  const missingProjectsCount = Math.max(0, job.minProjects - simulatedProjectCount);
+    job.requiredSkills.length > 0
+      ? matchedSkills.length / job.requiredSkills.length
+      : 1;
+  const projectRatio = Math.min(
+    1,
+    simulatedProjectCount / Math.max(1, job.minProjects)
+  );
+  const missingProjectsCount = Math.max(
+    0,
+    job.minProjects - simulatedProjectCount
+  );
   const trackBonus = profile.targetTrack === job.trackId ? 10 : 0;
 
-  const raw = Math.round(skillRatio * 68 + projectRatio * 22 + trackBonus + trajectoryBonus);
+  const raw = Math.round(
+    skillRatio * 68 + projectRatio * 22 + trackBonus + trajectoryBonus
+  );
   const score = Math.min(99, Math.max(12, raw));
   const projectsMet = simulatedProjectCount >= job.minProjects;
 
-  // Projected score if top missing gap or missing project is closed
   const nextSkillRatio =
     job.requiredSkills.length > 0
-      ? Math.min(1, (matchedSkills.length + (missingSkills.length > 0 ? 1 : 0)) / job.requiredSkills.length)
+      ? Math.min(
+          1,
+          (matchedSkills.length + (missingSkills.length > 0 ? 1 : 0)) /
+            job.requiredSkills.length
+        )
       : 1;
   const nextProjectRatio = Math.min(
     1,
-    (simulatedProjectCount + (missingProjectsCount > 0 ? 1 : 0)) / Math.max(1, job.minProjects)
+    (simulatedProjectCount + (missingProjectsCount > 0 ? 1 : 0)) /
+      Math.max(1, job.minProjects)
   );
   const projectedScore = Math.min(
     99,
-    Math.max(score, Math.round(nextSkillRatio * 68 + nextProjectRatio * 22 + trackBonus + trajectoryBonus))
+    Math.max(
+      score,
+      Math.round(
+        nextSkillRatio * 68 +
+          nextProjectRatio * 22 +
+          trackBonus +
+          trajectoryBonus
+      )
+    )
   );
 
   let gapHeadline = `${score}% Match — All core skills & project proof satisfied`;
@@ -213,20 +217,32 @@ export function computeJobMatchScore(
   };
 }
 
+/**
+ * Generates a concise 4-line cold outreach DM or recruiter email referencing the student's
+ * verified Module 4 proof-of-work metrics and architecture audit scores.
+ */
 export function generateTailoredColdPitch(params: {
   kind: 'hackathon' | 'job';
   title: string;
   companyOrHost: string;
   categoryOrRole: string;
   requiredSkills?: string[];
-  profile: StudentProfileState;
+  profile: StudentState;
 }): string {
-  const { kind, title, companyOrHost, categoryOrRole, requiredSkills = [], profile } = params;
+  const {
+    kind,
+    title,
+    companyOrHost,
+    categoryOrRole,
+    requiredSkills = [],
+    profile,
+  } = params;
 
-  // Prefer verified + synced Module 4 builds, then any verified build, then latest project
   const prioritized = [...profile.projects].sort((a, b) => {
-    const score = (p: ProjectItem) =>
-      (p.verifiedProof ? 4 : 0) + (p.syncedToIdentity ? 2 : 0) + (p.auditReport ? 2 : 0);
+    const score = (p: VerifiedProject) =>
+      (p.verifiedProof ? 4 : 0) +
+      (p.syncedToIdentity ? 2 : 0) +
+      (p.auditReport ? 2 : 0);
     return score(b) - score(a);
   });
   const anchorProject = prioritized[0];
@@ -240,11 +256,10 @@ export function generateTailoredColdPitch(params: {
   const overlapSkills = requiredSkills.filter((req) =>
     verifiedSkills.some((v) => v.toLowerCase() === req.toLowerCase())
   );
-  const stackMention = (
-    overlapSkills.length > 0 ? overlapSkills : verifiedSkills
-  )
-    .slice(0, 3)
-    .join(', ') || 'TypeScript, PostgreSQL';
+  const stackMention =
+    (overlapSkills.length > 0 ? overlapSkills : verifiedSkills)
+      .slice(0, 3)
+      .join(', ') || 'TypeScript, PostgreSQL';
 
   const shortProj = anchorProject
     ? anchorProject.title.split('—')[0].trim()
@@ -254,7 +269,8 @@ export function generateTailoredColdPitch(params: {
     : 'verified end-to-end latency benchmarks';
 
   if (kind === 'hackathon') {
-    const track = CAREER_TRACKS.find((t) => t.id === profile.targetTrack) ?? CAREER_TRACKS[0];
+    const track =
+      CAREER_TRACKS.find((t) => t.id === profile.targetTrack) ?? CAREER_TRACKS[0];
     return [
       `Hey team — I'm ${profile.name} (${profile.year} ${profile.major.replace('B.S. ', '')}), targeting ${title} (${categoryOrRole}) as a ${track.roleTitle}.`,
       `I recently shipped ${shortProj} (${metricClause}) using ${anchorProject ? anchorProject.stack.slice(0, 3).join(' + ') : stackMention}.`,
@@ -275,35 +291,49 @@ export function generateTailoredColdPitch(params: {
   ].join('\n');
 }
 
-export function getActiveRoadmapPhase(profile: StudentProfileState): MilestoneHorizon {
-  const order: MilestoneHorizon[] = ['Current Sprint', 'Next 30 Days', 'Semester Goal'];
+/**
+ * Returns the earliest incomplete Roadmap horizon phase for opportunity filtering.
+ */
+export function getActiveRoadmapPhase(profile: StudentState): MilestoneHorizon {
+  const order: MilestoneHorizon[] = [
+    'Current Sprint',
+    'Next 30 Days',
+    'Semester Goal',
+  ];
   for (const phase of order) {
-    if (profile.milestones.some((m) => m.horizon === phase && m.status !== 'done')) {
+    if (
+      profile.milestones.some(
+        (m) => m.horizon === phase && m.status !== 'done'
+      )
+    ) {
       return phase;
     }
   }
   return 'Current Sprint';
 }
 
+/**
+ * Automatically assembles the student's live headline, executive summary, prioritized skills,
+ * and synced proof-of-work builds, optionally tailored to a specific internship role.
+ */
 export function assembleAutoIdentity(
-  profile: StudentProfileState,
+  profile: StudentState,
   tailoredRoleId?: string | null
-): {
-  headline: string;
-  summary: string;
-  prioritizedSkills: SkillProficiency[];
-  prioritizedProjects: ProjectItem[];
-  tailoredJob: JobRole | null;
-} {
-  const track = CAREER_TRACKS.find((t) => t.id === profile.targetTrack) ?? CAREER_TRACKS[0];
+): AutoIdentityResult {
+  const track =
+    CAREER_TRACKS.find((t) => t.id === profile.targetTrack) ?? CAREER_TRACKS[0];
   const tailoredJob =
-    (tailoredRoleId ? profile.jobs.find((j) => j.id === tailoredRoleId) : null) ?? null;
+    (tailoredRoleId
+      ? profile.jobs.find((j) => j.id === tailoredRoleId)
+      : null) ?? null;
 
   const verifiedSkills = profile.skills.filter((s) => s.level >= 55);
   const syncedProjects = profile.projects.filter((p) => p.syncedToIdentity);
   const yearShort = profile.year.split(' ')[0];
 
-  const reqSet = new Set((tailoredJob?.requiredSkills ?? []).map((r) => r.toLowerCase()));
+  const reqSet = new Set(
+    (tailoredJob?.requiredSkills ?? []).map((r) => r.toLowerCase())
+  );
 
   const prioritizedSkills = [...verifiedSkills].sort((a, b) => {
     const aReq = reqSet.has(a.name.toLowerCase()) ? 1 : 0;
@@ -314,13 +344,18 @@ export function assembleAutoIdentity(
 
   const prioritizedProjects = [...syncedProjects].sort((a, b) => {
     if (!tailoredJob) return 0;
-    const scoreProj = (p: ProjectItem) =>
-      [...p.stack, ...p.skillsDemonstrated].filter((s) => reqSet.has(s.toLowerCase())).length;
+    const scoreProj = (p: VerifiedProject) =>
+      [...p.stack, ...p.skillsDemonstrated].filter((s) =>
+        reqSet.has(s.toLowerCase())
+      ).length;
     return scoreProj(b) - scoreProj(a);
   });
 
   const topSkillNames = prioritizedSkills.slice(0, 3).map((s) => s.name);
-  const skillClause = topSkillNames.length > 0 ? topSkillNames.join(' · ') : track.coreSkills.slice(0, 2).join(' · ');
+  const skillClause =
+    topSkillNames.length > 0
+      ? topSkillNames.join(' · ')
+      : track.coreSkills.slice(0, 2).join(' · ');
   const topProject = prioritizedProjects[0];
 
   const headline = tailoredJob
@@ -344,26 +379,26 @@ export function assembleAutoIdentity(
   };
 }
 
-export interface ReadinessBreakdown {
-  overall: number;
-  discover: number;
-  roadmap: number;
-  learn: number;
-  build: number;
-  opportunities: number;
-  identity: number;
-  jobs: number;
-}
-
-export function computeReadinessBreakdown(profile: StudentProfileState): ReadinessBreakdown {
+/**
+ * Computes the weighted overall Clarity & Readiness Score and per-module sub-scores (0-100).
+ */
+export function computeReadinessBreakdown(
+  profile: StudentState
+): ReadinessBreakdown {
   const discover = profile.calibration.trackLocked ? 100 : 48;
 
   const totalMilestones = profile.milestones.length || 1;
-  const doneMilestones = profile.milestones.filter((m) => m.status === 'done').length;
-  const inProgressMilestones = profile.milestones.filter((m) => m.status === 'in_progress').length;
+  const doneMilestones = profile.milestones.filter(
+    (m) => m.status === 'done'
+  ).length;
+  const inProgressMilestones = profile.milestones.filter(
+    (m) => m.status === 'in_progress'
+  ).length;
   const roadmap = Math.min(
     100,
-    Math.round(((doneMilestones + inProgressMilestones * 0.4) / totalMilestones) * 100)
+    Math.round(
+      ((doneMilestones + inProgressMilestones * 0.4) / totalMilestones) * 100
+    )
   );
 
   const totalLearn = profile.learnQueue.length || 1;
@@ -377,12 +412,16 @@ export function computeReadinessBreakdown(profile: StudentProfileState): Readine
   const regOpps = profile.opportunities.filter((o) => o.registered).length;
   const opportunities = Math.min(100, 25 + regOpps * 35);
 
-  const syncedProjects = profile.projects.filter((p) => p.syncedToIdentity).length;
+  const syncedProjects = profile.projects.filter(
+    (p) => p.syncedToIdentity
+  ).length;
   const hasHeadline = profile.identity.headline.trim().length > 12 ? 30 : 10;
   const hasSummary = profile.identity.summary.trim().length > 30 ? 25 : 10;
   const identity = Math.min(100, hasHeadline + hasSummary + syncedProjects * 22);
 
-  const jobScores = profile.jobs.map((j) => computeJobMatchScore(profile, j).score);
+  const jobScores = profile.jobs.map(
+    (j) => computeJobMatchScore(profile, j).score
+  );
   const topAvg =
     jobScores.length > 0
       ? Math.round(
@@ -416,9 +455,12 @@ export function computeReadinessBreakdown(profile: StudentProfileState): Readine
   };
 }
 
+/**
+ * Formats the live status badge text rendered next to each stage in the navigation rail.
+ */
 export function getModuleBadgeText(
   moduleId: ModuleId,
-  profile: StudentProfileState,
+  profile: StudentState,
   breakdown: ReadinessBreakdown
 ): string {
   switch (moduleId) {
@@ -441,21 +483,21 @@ export function getModuleBadgeText(
     case 'identity':
       return `${breakdown.identity}%`;
     case 'jobs': {
-      const ready = profile.jobs.filter((j) => computeJobMatchScore(profile, j).score >= 70).length;
+      const ready = profile.jobs.filter(
+        (j) => computeJobMatchScore(profile, j).score >= 70
+      ).length;
       return `${ready} ready`;
     }
   }
 }
 
+/**
+ * Selects the highest-leverage Next Best Action card shown in Module 8 (Career Agent).
+ */
 export function getNextBestAction(
-  profile: StudentProfileState,
+  profile: StudentState,
   activeModule: ModuleId
-): {
-  title: string;
-  reason: string;
-  targetModule: ModuleId;
-  chipPrompt: string;
-} {
+): NextBestActionResult {
   if (!profile.calibration.trackLocked) {
     return {
       title: 'Lock your primary engineering track in Discover',
@@ -500,7 +542,9 @@ export function getNextBestAction(
   }
 
   const bestJob = [...profile.jobs].sort(
-    (a, b) => computeJobMatchScore(profile, b).score - computeJobMatchScore(profile, a).score
+    (a, b) =>
+      computeJobMatchScore(profile, b).score -
+      computeJobMatchScore(profile, a).score
   )[0];
   if (bestJob && bestJob.status === 'none') {
     const match = computeJobMatchScore(profile, bestJob);
@@ -517,7 +561,8 @@ export function getNextBestAction(
 
   return {
     title: 'Log a fresh proof-of-work metric from a recent build',
-    reason: 'Quantified latency, user, or accuracy metrics lift resume conversion sharply.',
+    reason:
+      'Quantified latency, user, or accuracy metrics lift resume conversion sharply.',
     targetModule: 'build',
     chipPrompt: 'Suggest a weekend project that closes my remaining skill gaps',
   };

@@ -12,16 +12,21 @@ import {
   Flame,
   RotateCcw,
 } from 'lucide-react';
-import { StudentProfileState, TrackId } from '../../types/career';
-import { CAREER_TRACKS, computeTrackFitBreakdown } from '../../utils/readiness';
-import { INTEREST_OPTIONS, SKILL_CATALOG } from '../../utils/trackBlueprints';
+import {
+  CAREER_TRACKS,
+  CRISIS_CHOICES,
+  INTEREST_OPTIONS,
+  SKILL_CATALOG,
+} from '../../data/mockProfiles';
+import { CrisisChoice, StudentState, TrackId } from '../../types/careeros';
+import { computeTrackFitBreakdown } from '../../utils/readiness';
 
 interface DiscoverModuleProps {
-  profile: StudentProfileState;
+  profile: StudentState;
   isLiveN8n: boolean;
   isRunningDiagnostic: boolean;
   lastDiagnosticOutput: string | null;
-  onUpdateCalibration: (patch: Partial<StudentProfileState['calibration']>) => void;
+  onUpdateCalibration: (patch: Partial<StudentState['calibration']>) => void;
   onToggleSkillProficiency: (skillName: string) => void;
   onSelectTrack: (trackId: TrackId, lock: boolean) => void;
   onRunDiagnostic: () => void;
@@ -31,70 +36,6 @@ interface DiscoverModuleProps {
 
 type DiagnosticStep = 1 | 2 | 3;
 type DiscoverMode = 'diagnostic' | 'crisis';
-
-interface CrisisChoice {
-  id: string;
-  label: string;
-  actionDetail: string;
-  archetype: string;
-  archetypeSummary: string;
-  trackId: TrackId;
-  calibrationPatch: Partial<StudentProfileState['calibration']>;
-}
-
-const CRISIS_CHOICES: CrisisChoice[] = [
-  {
-    id: 'isolate-pool',
-    label: 'Isolate DB pool saturation & add circuit breaker',
-    actionDetail:
-      'Tail production logs, spot connection-pool exhaustion behind p99 latency spikes, and ship a bounded retry policy.',
-    archetype: 'Systems Troubleshooter',
-    archetypeSummary:
-      'You instinctively look under the hood at bottlenecks, telemetry, and reliability guarantees before touching surface features.',
-    trackId: 'cloud-infra',
-    calibrationPatch: {
-      interests: ['cloud-devops', 'distributed-backends', 'databases'],
-      systemsVsProduct: 22,
-      theoryVsShipping: 66,
-      soloVsTeam: 45,
-      crisisArchetype: 'Systems Troubleshooter',
-    },
-  },
-  {
-    id: 'fix-funnel',
-    label: 'Instrument dropping onboarding funnel & ship batched API UX',
-    actionDetail:
-      'Trace the 38% step-2 drop-off in session analytics, collapse 4 blocking requests into 1 optimistic flow, and deploy.',
-    archetype: 'Product Architect',
-    archetypeSummary:
-      'You bridge backend latency with user conversion—cutting friction fast and validating impact through live product metrics.',
-    trackId: 'fullstack-product',
-    calibrationPatch: {
-      interests: ['product-ui', 'distributed-backends', 'databases'],
-      systemsVsProduct: 80,
-      theoryVsShipping: 88,
-      soloVsTeam: 72,
-      crisisArchetype: 'Product Architect',
-    },
-  },
-  {
-    id: 'eval-reranker',
-    label: 'Audit RAG retrieval failures & deploy hybrid eval harness',
-    actionDetail:
-      'Inspect failing vector-search chunks, add BM25 + semantic reranking, and gate deployment on a 50-case ground-truth eval.',
-    archetype: 'AI Systems Strategist',
-    archetypeSummary:
-      'You treat model quality as an engineering pipeline—combining retrieval precision, structured evaluation, and rapid iteration.',
-    trackId: 'applied-ai',
-    calibrationPatch: {
-      interests: ['ai-pipelines', 'databases', 'product-ui'],
-      systemsVsProduct: 54,
-      theoryVsShipping: 56,
-      soloVsTeam: 55,
-      crisisArchetype: 'AI Systems Strategist',
-    },
-  },
-];
 
 export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
   profile,
@@ -182,7 +123,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7] dark:border-[#27272A]">
         <div>
-          <div className="text-xs font-medium text-[#D97706] dark:text-[#F59E0B] mb-1">
+          <div className="text-xs font-semibold text-[#B45309] dark:text-[#F59E0B] mb-1">
             01. Discover · Clarity Engine
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B] dark:text-[#FAFAFA] text-balance">
@@ -198,12 +139,12 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
             type="button"
             onClick={onRunDiagnostic}
             disabled={isRunningDiagnostic}
-            className="px-3.5 py-2 bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
+            className="px-3.5 py-2 bg-[#D97706] hover:bg-[#F59E0B] text-[#18181B] text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
             {isRunningDiagnostic ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <Activity className="w-3.5 h-3.5" />
+              <Activity className="w-3.5 h-3.5" aria-hidden="true" />
             )}
             <span>
               {isRunningDiagnostic
@@ -221,7 +162,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                 `Review my 3-step diagnostic (${selectedInterests.join(', ')} | ${profile.calibration.systemsVsProduct}/100 product) and explain why ${topTrack.track.name} ranks #1.`
               )
             }
-            className="px-3.5 py-2 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md transition-colors whitespace-nowrap"
+            className="px-3.5 py-2 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
             Ask Agent
           </button>
@@ -230,10 +171,10 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
             <button
               type="button"
               onClick={onNavigateRoadmap}
-              className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             >
               <span>View Roadmap</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -241,7 +182,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
 
       {lastDiagnosticOutput && (
         <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg px-4 py-3 text-xs text-[#18181B] dark:text-[#FAFAFA]">
-          <span className="font-semibold text-[#D97706] dark:text-[#F59E0B] mr-2">Diagnostic Summary:</span>
+          <span className="font-semibold text-[#B45309] dark:text-[#F59E0B] mr-2">Diagnostic Summary:</span>
           <span>{lastDiagnosticOutput}</span>
         </div>
       )}
@@ -255,8 +196,9 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
             <div className="inline-flex items-center gap-1 p-0.5 bg-[#F4F2ED] dark:bg-[#222226] border border-[#E4E4E7] dark:border-[#27272A] rounded-md w-full">
               <button
                 type="button"
+                aria-pressed={mode === 'diagnostic'}
                 onClick={() => setMode('diagnostic')}
-                className={`flex-1 py-1.5 px-2 text-[11px] font-medium rounded transition-colors whitespace-nowrap ${
+                className={`flex-1 py-1.5 px-2 text-[11px] font-medium rounded transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                   mode === 'diagnostic'
                     ? 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#18181B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#3F3F46]'
                     : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] border border-transparent'
@@ -266,14 +208,15 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={mode === 'crisis'}
                 onClick={handleOpenCrisisMode}
-                className={`flex-1 py-1.5 px-2 text-[11px] font-medium rounded transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                className={`flex-1 py-1.5 px-2 text-[11px] font-semibold rounded transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                   mode === 'crisis'
                     ? 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113]'
-                    : 'text-[#D97706] dark:text-[#F59E0B] hover:text-[#B45309] dark:hover:text-[#FBBF24] border border-transparent'
+                    : 'text-[#92400E] dark:text-[#F59E0B] hover:text-[#78350F] dark:hover:text-[#FBBF24] border border-transparent'
                 }`}
               >
-                <Flame className="w-3 h-3 shrink-0" />
+                <Flame className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>Test Drive a Role (60s Crisis Challenge)</span>
               </button>
             </div>
@@ -284,7 +227,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
               {/* Crisis Header + Countdown */}
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold text-[#D97706] dark:text-[#F59E0B] uppercase tracking-wider">
+                  <div className="text-[11px] font-semibold text-[#B45309] dark:text-[#F59E0B] uppercase tracking-wider">
                     Live Incident Simulation
                   </div>
                   <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA] mt-0.5">
@@ -294,11 +237,11 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                 <div
                   className={`px-2.5 py-1 rounded border font-mono text-xs font-semibold tabular-nums flex items-center gap-1.5 shrink-0 ${
                     secondsLeft <= 15 && !selectedChoice
-                      ? 'bg-[#FEF2F2] dark:bg-red-950/40 border-[#DC2626]/30 dark:border-red-500/40 text-[#DC2626] dark:text-red-300'
+                      ? 'bg-[#FEF2F2] dark:bg-red-950/40 border-[#DC2626]/30 dark:border-red-500/40 text-[#B91C1C] dark:text-red-300'
                       : 'bg-[#FAF9F6] dark:bg-[#111113] border-[#E4E4E7] dark:border-[#27272A] text-[#18181B] dark:text-[#FAFAFA]'
                   }`}
                 >
-                  <Timer className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F59E0B]" />
+                  <Timer className="w-3.5 h-3.5 text-[#B45309] dark:text-[#F59E0B]" aria-hidden="true" />
                   <span>{String(secondsLeft).padStart(2, '0')}s</span>
                 </div>
               </div>
@@ -308,29 +251,29 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
               </div>
 
               {selectedChoice ? (
-                <div className="bg-[#FAF9F6] dark:bg-[#222226] border border-[#D97706] rounded-md p-4 space-y-3">
+                <div className="bg-[#FAF9F6] dark:bg-[#222226] border border-[#B45309] dark:border-[#D97706] rounded-md p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#16A34A] dark:text-emerald-400 uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold text-[#15803D] dark:text-emerald-400 uppercase tracking-wide">
                       Builder Archetype Unlocked · Locked Roadmap
                     </span>
                     {decisionTimeUsed !== null && (
-                      <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
+                      <span className="font-mono text-[11px] text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                         Resolved in {decisionTimeUsed}s
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <div className="font-display text-lg font-bold text-[#18181B] dark:text-[#FAFAFA]">
+                    <h3 className="font-display text-lg font-bold text-[#18181B] dark:text-[#FAFAFA]">
                       {selectedChoice.archetype}
-                    </div>
+                    </h3>
                     <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-1 leading-relaxed">
                       {selectedChoice.archetypeSummary}
                     </p>
                   </div>
 
                   <div className="text-xs bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded px-3 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#71717A] dark:text-[#A1A1AA]">Locked North Star:</span>
+                    <span className="text-[#52525B] dark:text-[#A1A1AA]">Locked North Star:</span>
                     <span className="font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                       {CAREER_TRACKS.find((t) => t.id === selectedChoice.trackId)?.name}
                     </span>
@@ -340,24 +283,24 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                     <button
                       type="button"
                       onClick={handleResetCrisis}
-                      className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#111113] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded-md transition-colors flex items-center gap-1.5"
+                      className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#F4F2ED] dark:hover:bg-[#111113] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded-md transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                     >
-                      <RotateCcw className="w-3 h-3" />
+                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       <span>Replay 60s Challenge</span>
                     </button>
                     <button
                       type="button"
                       onClick={onNavigateRoadmap}
-                      className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                     >
                       <span>Open Locked Roadmap</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  <div className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                  <div className="text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                     Pick 1 tactical move to reveal your Builder Archetype &amp; lock Roadmap:
                   </div>
                   {CRISIS_CHOICES.map((choice, idx) => (
@@ -365,26 +308,26 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       key={choice.id}
                       type="button"
                       onClick={() => handlePickCrisisChoice(choice)}
-                      className="w-full text-left px-3.5 py-3 rounded-md border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#222226] hover:border-[#D97706] dark:hover:border-[#D97706] transition-colors space-y-1 group"
+                      className="w-full text-left px-3.5 py-3 rounded-md border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:bg-[#FAF9F6] dark:hover:bg-[#222226] hover:border-[#B45309] dark:hover:border-[#F59E0B] transition-colors space-y-1 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#18181B] dark:text-[#FAFAFA] group-hover:text-[#D97706] dark:group-hover:text-[#F59E0B] transition-colors">
+                        <span className="text-xs font-semibold text-[#18181B] dark:text-[#FAFAFA] group-hover:text-[#B45309] dark:group-hover:text-[#F59E0B] transition-colors">
                           {idx + 1}. {choice.label}
                         </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA] group-hover:text-[#D97706] dark:group-hover:text-[#F59E0B] shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#52525B] dark:text-[#A1A1AA] group-hover:text-[#B45309] dark:group-hover:text-[#F59E0B] shrink-0" aria-hidden="true" />
                       </div>
-                      <div className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] leading-relaxed">
+                      <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
                         {choice.actionDetail}
                       </div>
                     </button>
                   ))}
                   {secondsLeft === 0 && (
-                    <div className="text-[11px] text-[#D97706] dark:text-[#F59E0B] font-medium flex items-center justify-between pt-1">
+                    <div className="text-[11px] text-[#B45309] dark:text-[#F59E0B] font-medium flex items-center justify-between pt-1">
                       <span>Clock hit 00s — pick your instinct move to lock your track.</span>
                       <button
                         type="button"
                         onClick={handleResetCrisis}
-                        className="underline hover:text-[#B45309] dark:hover:text-[#FBBF24]"
+                        className="underline hover:text-[#92400E] dark:hover:text-[#FBBF24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 rounded"
                       >
                         Reset 60s
                       </button>
@@ -409,11 +352,12 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                     <button
                       key={s.num}
                       type="button"
+                      aria-current={active ? 'step' : undefined}
                       onClick={() => setStep(s.num)}
-                      className={`py-3 px-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                      className={`py-3 px-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                         active
-                          ? 'border-[#D97706] text-[#18181B] dark:text-[#FAFAFA] bg-[#FFFFFF] dark:bg-[#18181B]'
-                          : 'border-transparent text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
+                          ? 'border-[#B45309] dark:border-[#D97706] text-[#18181B] dark:text-[#FAFAFA] bg-[#FFFFFF] dark:bg-[#18181B]'
+                          : 'border-transparent text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
                       }`}
                     >
                       {s.label}
@@ -429,7 +373,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                         Step 1: What problems excite you?
                       </h2>
-                      <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
+                      <span className="font-mono text-[11px] text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                         {selectedInterests.length} selected
                       </span>
                     </div>
@@ -441,10 +385,11 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                           <button
                             key={opt.id}
                             type="button"
+                            aria-pressed={checked}
                             onClick={() => toggleInterest(opt.id)}
-                            className={`w-full text-left px-3.5 py-2.5 rounded-md border transition-colors flex items-start justify-between gap-3 ${
+                            className={`w-full text-left px-3.5 py-2.5 rounded-md border transition-colors flex items-start justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                               checked
-                                ? 'bg-[#FAF9F6] dark:bg-[#222226] border-[#D97706]'
+                                ? 'bg-[#FAF9F6] dark:bg-[#222226] border-[#B45309] dark:border-[#D97706]'
                                 : 'bg-[#FFFFFF] dark:bg-[#18181B] border-[#E4E4E7] dark:border-[#27272A] hover:bg-[#FAF9F6] dark:hover:bg-[#222226]'
                             }`}
                           >
@@ -452,18 +397,19 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                               <div className="text-xs font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                                 {opt.label}
                               </div>
-                              <div className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] mt-0.5">
+                              <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
                                 {opt.detail}
                               </div>
                             </div>
                             <div
+                              aria-hidden="true"
                               className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
                                 checked
-                                  ? 'bg-[#D97706] border-[#D97706] text-[#FFFFFF]'
+                                  ? 'bg-[#D97706] border-[#D97706] text-[#18181B]'
                                   : 'border-[#D4D4D8] dark:border-[#3F3F46] bg-[#FFFFFF] dark:bg-[#111113]'
                               }`}
                             >
-                              {checked && <Check className="w-3 h-3" />}
+                              {checked && <Check className="w-3 h-3" aria-hidden="true" />}
                             </div>
                           </button>
                         );
@@ -478,7 +424,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                   <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                     Step 2: Select your current skills
                   </h2>
-                  <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                     {profile.skills.filter((s) => s.level >= 55).length} active
                   </span>
                 </div>
@@ -494,17 +440,18 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       <button
                         key={skillName}
                         type="button"
+                        aria-pressed={isKnown}
                         onClick={() => onToggleSkillProficiency(skillName)}
-                        className={`px-3 py-2 rounded-md border text-left transition-colors flex items-center justify-between gap-1.5 ${
+                        className={`px-3 py-2 rounded-md border text-left transition-colors flex items-center justify-between gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                           isKnown
                             ? 'bg-[#18181B] dark:bg-[#FAFAFA] border-[#18181B] dark:border-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113]'
-                            : 'bg-[#FAF9F6] dark:bg-[#222226] border-[#E4E4E7] dark:border-[#27272A] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#D97706] dark:hover:border-[#D97706] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
+                            : 'bg-[#FAF9F6] dark:bg-[#222226] border-[#E4E4E7] dark:border-[#27272A] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#B45309] dark:hover:border-[#F59E0B] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
                         }`}
                       >
                         <span className="text-xs font-medium truncate">{skillName}</span>
                         <span
                           className={`font-mono text-[10px] tabular-nums shrink-0 ${
-                            isKnown ? 'text-[#FDE68A] dark:text-[#B45309]' : 'text-[#71717A] dark:text-[#71717A]'
+                            isKnown ? 'text-[#FDE68A] dark:text-[#92400E] font-semibold' : 'text-[#52525B] dark:text-[#A1A1AA]'
                           }`}
                         >
                           {isKnown ? `${level}%` : '+'}
@@ -522,13 +469,16 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                   <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                     Step 3: Calibrate work style
                   </h2>
-                  <span className="font-mono text-[11px] text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
+                  <span className="font-mono text-[11px] text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                     {profile.calibration.trackLocked ? 'Locked' : 'Drafting'}
                   </span>
                 </div>
 
                 <div className="space-y-4">
                   <div>
+                    <label htmlFor="slider-systems-product" className="sr-only">
+                      Low-Level Systems vs User-Facing Product
+                    </label>
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">Low-Level Systems</span>
                       <span className="font-mono font-medium text-[#18181B] dark:text-[#FAFAFA] tabular-nums">
@@ -537,6 +487,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">User-Facing Product</span>
                     </div>
                     <input
+                      id="slider-systems-product"
                       type="range"
                       min={0}
                       max={100}
@@ -544,12 +495,15 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       onChange={(e) =>
                         onUpdateCalibration({ systemsVsProduct: Number(e.target.value) })
                       }
-                      className="w-full accent-[#D97706] cursor-pointer"
+                      className="w-full accent-[#B45309] dark:accent-[#D97706] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                       aria-label="Low-Level Systems vs User-Facing Product"
                     />
                   </div>
 
                   <div>
+                    <label htmlFor="slider-theory-shipping" className="sr-only">
+                      Research and Theory vs Rapid Shipping
+                    </label>
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">Research &amp; Theory</span>
                       <span className="font-mono font-medium text-[#18181B] dark:text-[#FAFAFA] tabular-nums">
@@ -558,6 +512,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">Rapid Shipping</span>
                     </div>
                     <input
+                      id="slider-theory-shipping"
                       type="range"
                       min={0}
                       max={100}
@@ -565,12 +520,15 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       onChange={(e) =>
                         onUpdateCalibration({ theoryVsShipping: Number(e.target.value) })
                       }
-                      className="w-full accent-[#D97706] cursor-pointer"
+                      className="w-full accent-[#B45309] dark:accent-[#D97706] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                       aria-label="Research and Theory vs Rapid Shipping"
                     />
                   </div>
 
                   <div>
+                    <label htmlFor="slider-solo-team" className="sr-only">
+                      Solo Deep Focus vs Cross-Functional Team
+                    </label>
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">Solo Deep Focus</span>
                       <span className="font-mono font-medium text-[#18181B] dark:text-[#FAFAFA] tabular-nums">
@@ -579,6 +537,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       <span className="text-[#52525B] dark:text-[#A1A1AA]">Cross-Functional Team</span>
                     </div>
                     <input
+                      id="slider-solo-team"
                       type="range"
                       min={0}
                       max={100}
@@ -586,7 +545,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       onChange={(e) =>
                         onUpdateCalibration({ soloVsTeam: Number(e.target.value) })
                       }
-                      className="w-full accent-[#D97706] cursor-pointer"
+                      className="w-full accent-[#B45309] dark:accent-[#D97706] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                       aria-label="Solo Deep Focus vs Cross-Functional Team"
                     />
                   </div>
@@ -606,7 +565,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                     onChange={(e) =>
                       onUpdateCalibration({ curiosityNotes: e.target.value })
                     }
-                    className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] leading-relaxed focus:outline-none focus:border-[#D97706]"
+                    className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] leading-relaxed focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                   />
                 </div>
               </div>
@@ -618,9 +577,9 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                 type="button"
                 disabled={step === 1}
                 onClick={() => setStep((s) => (s > 1 ? ((s - 1) as DiagnosticStep) : s))}
-                className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md hover:bg-[#FAF9F6] dark:hover:bg-[#222226] transition-colors flex items-center gap-1 disabled:opacity-40"
+                className="px-3 py-1.5 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] text-xs font-medium text-[#18181B] dark:text-[#FAFAFA] rounded-md hover:bg-[#FAF9F6] dark:hover:bg-[#222226] transition-colors flex items-center gap-1 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back</span>
               </button>
 
@@ -628,17 +587,17 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep((s) => (s < 3 ? ((s + 1) as DiagnosticStep) : s))}
-                  className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] transition-colors flex items-center gap-1"
+                  className="px-3.5 py-1.5 bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] transition-colors flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                 >
                   <span>Next Step</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onRunDiagnostic}
                   disabled={isRunningDiagnostic}
-                  className="px-3.5 py-1.5 bg-[#D97706] text-[#FFFFFF] text-xs font-medium rounded-md hover:bg-[#B45309] transition-colors"
+                  className="px-3.5 py-1.5 bg-[#D97706] text-[#18181B] text-xs font-semibold rounded-md hover:bg-[#F59E0B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                 >
                   {isRunningDiagnostic ? 'Analyzing...' : 'Refresh Top 3 Tracks'}
                 </button>
@@ -655,11 +614,11 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
             <h2 className="font-display text-base font-semibold text-[#18181B] dark:text-[#FAFAFA]">
               Top 3 Ranked Career Tracks
             </h2>
-            <span className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+            <span className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
               {profile.calibration.crisisArchetype ? (
                 <>
                   Archetype:{' '}
-                  <span className="font-semibold text-[#D97706] dark:text-[#F59E0B]">
+                  <span className="font-semibold text-[#B45309] dark:text-[#F59E0B]">
                     {profile.calibration.crisisArchetype}
                   </span>
                 </>
@@ -687,18 +646,18 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-2 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                         <span className="font-mono font-semibold text-[#18181B] dark:text-[#FAFAFA] tabular-nums">
                           #{index + 1}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums text-[#D97706] dark:text-[#F59E0B] font-semibold">
+                        <span className="font-mono tabular-nums text-[#B45309] dark:text-[#F59E0B] font-semibold">
                           {breakdown.overall}% Overall Fit
                         </span>
                         {isLockedHere && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="font-semibold text-[#16A34A] dark:text-emerald-400">
+                            <span className="font-semibold text-[#15803D] dark:text-emerald-400">
                               Locked North Star
                             </span>
                           </>
@@ -715,7 +674,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       {/* Fit Breakdown Grid */}
                       <div className="grid grid-cols-3 gap-3 pt-2 pb-1">
                         <div>
-                          <div className="flex items-center justify-between text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+                          <div className="flex items-center justify-between text-[11px] text-[#52525B] dark:text-[#A1A1AA] mb-1">
                             <span>Interests</span>
                             <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA]">
                               {breakdown.interestFit}%
@@ -730,7 +689,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+                          <div className="flex items-center justify-between text-[11px] text-[#52525B] dark:text-[#A1A1AA] mb-1">
                             <span>Skill Overlap</span>
                             <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA]">
                               {breakdown.skillFit}%
@@ -745,7 +704,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+                          <div className="flex items-center justify-between text-[11px] text-[#52525B] dark:text-[#A1A1AA] mb-1">
                             <span>Work Style</span>
                             <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA]">
                               {breakdown.workStyleFit}%
@@ -761,12 +720,12 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                       </div>
 
                       <div className="pt-1 text-xs text-[#52525B] dark:text-[#A1A1AA] flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-[#71717A] dark:text-[#A1A1AA]">Core skills:</span>
+                        <span className="text-[#52525B] dark:text-[#A1A1AA]">Core skills:</span>
                         {track.coreSkills.map((skill, idx) => (
                           <React.Fragment key={skill}>
                             <span className="font-medium text-[#18181B] dark:text-[#FAFAFA]">{skill}</span>
                             {idx < track.coreSkills.length - 1 && (
-                              <span className="text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">
+                              <span className="text-[#52525B] dark:text-[#71717A]" aria-hidden="true">
                                 ·
                               </span>
                             )}
@@ -774,7 +733,7 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                         ))}
                       </div>
 
-                      <div className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                      <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                         Target roles: {track.targetRoles.join(' / ')}
                       </div>
                     </div>
@@ -782,21 +741,22 @@ export const DiscoverModule: React.FC<DiscoverModuleProps> = ({
                     <div className="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
                       <button
                         type="button"
+                        aria-pressed={isLockedHere}
                         onClick={() => onSelectTrack(track.id, !isLockedHere)}
-                        className={`px-3.5 py-2 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                        className={`px-3.5 py-2 rounded-md text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                           isLockedHere
-                            ? 'bg-[#D97706] text-[#FFFFFF] hover:bg-[#B45309]'
-                            : 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7]'
+                            ? 'bg-[#D97706] text-[#18181B] font-semibold hover:bg-[#F59E0B]'
+                            : 'bg-[#18181B] dark:bg-[#FAFAFA] text-[#FFFFFF] dark:text-[#111113] font-medium hover:bg-[#27272A] dark:hover:bg-[#E4E4E7]'
                         }`}
                       >
                         {isLockedHere ? (
                           <>
-                            <Lock className="w-3.5 h-3.5" />
+                            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Locked North Star</span>
                           </>
                         ) : (
                           <>
-                            <Unlock className="w-3.5 h-3.5" />
+                            <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Lock as North Star</span>
                           </>
                         )}

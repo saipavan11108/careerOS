@@ -10,7 +10,7 @@
   --color-stone-subtle: #F4F2ED;
   --color-ink: #18181B;
   --color-ink-muted: #52525B;
-  --color-ink-subtle: #71717A;
+  --color-ink-subtle: #52525B;
   --color-border-crisp: #E4E4E7;
   --color-terracotta: #D97706;
   --color-terracotta-dark: #B45309;
@@ -24,7 +24,7 @@
   --border-crisp: #E4E4E7;
   --text-primary: #18181B;
   --text-muted: #52525B;
-  --text-subtle: #71717A;
+  --text-subtle: #52525B;
   --scrollbar-thumb: #D4D4D8;
   --scrollbar-thumb-hover: #A1A1AA;
 }
@@ -37,7 +37,7 @@
   --border-crisp: #27272A;
   --text-primary: #FAFAFA;
   --text-muted: #A1A1AA;
-  --text-subtle: #71717A;
+  --text-subtle: #A1A1AA;
   --scrollbar-thumb: #3F3F46;
   --scrollbar-thumb-hover: #52525B;
 }
@@ -55,6 +55,28 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #B45309;
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible,
+  .dark [role="button"]:focus-visible,
+  .dark [tabindex]:focus-visible {
+    outline: 2px solid #F59E0B;
+    outline-offset: 2px;
   }
 }
 

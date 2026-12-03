@@ -8,19 +8,19 @@ import {
   ArrowUpRight,
   Compass,
 } from 'lucide-react';
+import { CAREER_TRACKS } from '../../data/mockProfiles';
 import {
-  Milestone,
   MilestoneHorizon,
   MilestoneStatus,
   ModuleId,
-  StudentProfileState,
-} from '../../types/career';
-import { CAREER_TRACKS } from '../../utils/readiness';
+  RoadmapMilestone,
+  StudentState,
+} from '../../types/careeros';
 
 interface RoadmapModuleProps {
-  profile: StudentProfileState;
+  profile: StudentState;
   onToggleMilestoneStatus: (id: string, nextStatus: MilestoneStatus) => void;
-  onAddMilestone: (milestone: Omit<Milestone, 'id'>) => void;
+  onAddMilestone: (milestone: Omit<RoadmapMilestone, 'id'>) => void;
   onNavigateModule: (id: ModuleId) => void;
   onAskAgent: (prompt: string) => void;
 }
@@ -88,7 +88,7 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E4E4E7] dark:border-[#27272A]">
         <div>
-          <div className="text-xs font-medium text-[#D97706] dark:text-[#F59E0B] mb-1">
+          <div className="text-xs font-semibold text-[#B45309] dark:text-[#F59E0B] mb-1">
             02. Roadmap · Phased Execution Timeline
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B] dark:text-[#FAFAFA] text-balance">
@@ -99,7 +99,7 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
               {doneCount}/{profile.milestones.length}
             </span>{' '}
             nodes completed
-            <span className="mx-2 text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">
+            <span className="mx-2 text-[#52525B] dark:text-[#71717A]" aria-hidden="true">
               ·
             </span>
             <span className="font-mono tabular-nums text-[#18181B] dark:text-[#FAFAFA] font-medium">
@@ -112,10 +112,11 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
+            aria-expanded={showAddForm}
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            className="px-3.5 py-2 bg-[#18181B] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#111113] text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Add Milestone</span>
           </button>
         </div>
@@ -124,20 +125,20 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
       {/* North Star Alignment Strip */}
       <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Compass className="w-4 h-4 text-[#D97706] dark:text-[#F59E0B] shrink-0" />
+          <Compass className="w-4 h-4 text-[#B45309] dark:text-[#F59E0B] shrink-0" aria-hidden="true" />
           <div className="min-w-0 text-xs">
-            <span className="text-[#71717A] dark:text-[#A1A1AA] mr-1.5">North Star Track:</span>
+            <span className="text-[#52525B] dark:text-[#A1A1AA] mr-1.5">North Star Track:</span>
             <span className="font-semibold text-[#18181B] dark:text-[#FAFAFA]">
               {activeTrack?.name ?? 'Select Track'}
             </span>
-            <span className="mx-2 text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">
+            <span className="mx-2 text-[#52525B] dark:text-[#71717A]" aria-hidden="true">
               ·
             </span>
             <span
               className={
                 profile.calibration.trackLocked
-                  ? 'text-[#16A34A] dark:text-emerald-400 font-medium'
-                  : 'text-[#D97706] dark:text-[#F59E0B] font-medium'
+                  ? 'text-[#15803D] dark:text-emerald-400 font-medium'
+                  : 'text-[#B45309] dark:text-[#F59E0B] font-medium'
               }
             >
               {profile.calibration.trackLocked ? 'Locked' : 'Unlocked Draft'}
@@ -148,7 +149,7 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
         <button
           type="button"
           onClick={() => onNavigateModule('discover')}
-          className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] whitespace-nowrap self-start sm:self-auto"
+          className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] whitespace-nowrap self-start sm:self-auto rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
         >
           Recalibrate in Discover →
         </button>
@@ -161,8 +162,9 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
             <button
               key={tab}
               type="button"
+              aria-pressed={horizonFilter === tab}
               onClick={() => setHorizonFilter(tab)}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                 horizonFilter === tab
                   ? 'bg-[#FFFFFF] dark:bg-[#222226] text-[#18181B] dark:text-[#FAFAFA] border border-[#E4E4E7] dark:border-[#3F3F46]'
                   : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] border border-transparent'
@@ -180,7 +182,7 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
               'Review my pending milestones and explain which node unlocks the biggest Readiness jump.'
             )
           }
-          className="text-xs font-medium text-[#D97706] dark:text-[#F59E0B] hover:text-[#B45309] dark:hover:text-[#FBBF24] transition-colors whitespace-nowrap"
+          className="text-xs font-semibold text-[#B45309] dark:text-[#F59E0B] hover:text-[#92400E] dark:hover:text-[#FBBF24] transition-colors whitespace-nowrap rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
         >
           Prioritize with Career Agent →
         </button>
@@ -197,25 +199,35 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+              <label
+                htmlFor="roadmap-milestone-title"
+                className="block text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1"
+              >
                 Milestone Title
               </label>
               <input
+                id="roadmap-milestone-title"
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g. Deploy REST API with rate limiting on Railway"
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#52525B] dark:placeholder:text-[#A1A1AA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">Phase</label>
+              <label
+                htmlFor="roadmap-milestone-phase"
+                className="block text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1"
+              >
+                Phase
+              </label>
               <select
+                id="roadmap-milestone-phase"
                 value={newHorizon}
                 onChange={(e) => setNewHorizon(e.target.value as MilestoneHorizon)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               >
                 {HORIZONS.map((h) => (
                   <option key={h} value={h}>
@@ -226,29 +238,37 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+              <label
+                htmlFor="roadmap-milestone-hours"
+                className="block text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1"
+              >
                 Est. Hours
               </label>
               <input
+                id="roadmap-milestone-hours"
                 type="number"
                 min={1}
                 max={60}
                 value={newHours}
                 onChange={(e) => setNewHours(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] font-mono focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] font-mono focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+              <label
+                htmlFor="roadmap-milestone-stage"
+                className="block text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1"
+              >
                 Connected Stage
               </label>
               <select
+                id="roadmap-milestone-stage"
                 value={newModule}
                 onChange={(e) => setNewModule(e.target.value as ModuleId)}
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               >
                 <option value="learn">03. Learn &amp; Upskill</option>
                 <option value="build">04. Build &amp; Showcase</option>
@@ -259,15 +279,19 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[#71717A] dark:text-[#A1A1AA] mb-1">
+              <label
+                htmlFor="roadmap-milestone-unlocks"
+                className="block text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1"
+              >
                 What This Unlocks
               </label>
               <input
+                id="roadmap-milestone-unlocks"
                 type="text"
                 value={newUnlocks}
                 onChange={(e) => setNewUnlocks(e.target.value)}
                 placeholder="e.g. Backend SWE Internships"
-                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs bg-[#FAF9F6] dark:bg-[#111113] border border-[#E4E4E7] dark:border-[#27272A] rounded-md text-[#18181B] dark:text-[#FAFAFA] placeholder:text-[#52525B] dark:placeholder:text-[#A1A1AA] focus:border-[#B45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
               />
             </div>
           </div>
@@ -276,13 +300,13 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="px-3 py-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA]"
+              className="px-3 py-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs font-medium rounded-md transition-colors"
+              className="px-4 py-1.5 bg-[#D97706] hover:bg-[#F59E0B] text-[#18181B] text-xs font-semibold rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
             >
               Save Milestone
             </button>
@@ -302,13 +326,13 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                 <h2 className="font-display text-sm font-semibold text-[#18181B] dark:text-[#FAFAFA]">
                   {PHASE_LABELS[horizon]}
                 </h2>
-                <span className="font-mono text-xs text-[#71717A] dark:text-[#A1A1AA] tabular-nums">
+                <span className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                   {phaseDone}/{items.length} nodes complete
                 </span>
               </div>
 
               {items.length === 0 ? (
-                <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg p-6 text-center text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                <div className="bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E4E4E7] dark:border-[#27272A] rounded-lg p-6 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   No nodes scheduled in {horizon}. Click &ldquo;Add Milestone&rdquo; to plan this phase.
                 </div>
               ) : (
@@ -332,20 +356,21 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                             onToggleMilestoneStatus(item.id, cycleStatus(item.status))
                           }
                           aria-label={`Toggle completion of ${item.title}`}
-                          className={`absolute -left-6 top-4 w-6 h-6 rounded-full border flex items-center justify-center transition-colors bg-[#FFFFFF] dark:bg-[#18181B] ${
+                          aria-pressed={isDone}
+                          className={`absolute -left-6 top-4 w-6 h-6 rounded-full border flex items-center justify-center transition-colors bg-[#FFFFFF] dark:bg-[#18181B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400 ${
                             isDone
-                              ? 'border-[#16A34A] dark:border-emerald-500 text-[#16A34A] dark:text-emerald-400'
+                              ? 'border-[#15803D] dark:border-emerald-500 text-[#15803D] dark:text-emerald-400'
                               : isInProgress
-                              ? 'border-[#D97706] dark:border-[#F59E0B] text-[#D97706] dark:text-[#F59E0B]'
-                              : 'border-[#D4D4D8] dark:border-[#3F3F46] text-[#A1A1AA] dark:text-[#71717A] hover:border-[#D97706]'
+                              ? 'border-[#B45309] dark:border-[#F59E0B] text-[#B45309] dark:text-[#F59E0B]'
+                              : 'border-[#D4D4D8] dark:border-[#3F3F46] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#B45309]'
                           }`}
                         >
                           {isDone ? (
-                            <CheckCircle2 className="w-4 h-4" />
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                           ) : isInProgress ? (
-                            <Clock className="w-3.5 h-3.5" />
+                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                           ) : (
-                            <Circle className="w-3.5 h-3.5" />
+                            <Circle className="w-3.5 h-3.5" aria-hidden="true" />
                           )}
                         </button>
 
@@ -360,6 +385,7 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <input
+                                id={`milestone-cb-${item.id}`}
                                 type="checkbox"
                                 checked={isDone}
                                 onChange={() =>
@@ -368,27 +394,28 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                                     isDone ? 'todo' : 'done'
                                   )
                                 }
-                                className="accent-[#D97706] cursor-pointer shrink-0"
+                                className="accent-[#B45309] dark:accent-[#D97706] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                                 aria-label={`Check off ${item.title}`}
                               />
-                              <span
-                                className={`text-sm font-medium leading-snug ${
+                              <label
+                                htmlFor={`milestone-cb-${item.id}`}
+                                className={`text-sm font-medium leading-snug cursor-pointer ${
                                   isDone
-                                    ? 'line-through text-[#71717A]'
+                                    ? 'line-through text-[#52525B] dark:text-[#A1A1AA]'
                                     : 'text-[#18181B] dark:text-[#FAFAFA]'
                                 }`}
                               >
                                 {item.title}
-                              </span>
+                              </label>
                             </div>
 
-                            <div className="mt-1.5 pl-6 text-xs text-[#71717A] dark:text-[#A1A1AA] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <div className="mt-1.5 pl-6 text-xs text-[#52525B] dark:text-[#A1A1AA] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                               <span
                                 className={
                                   isDone
-                                    ? 'text-[#16A34A] dark:text-emerald-400 font-medium'
+                                    ? 'text-[#15803D] dark:text-emerald-400 font-medium'
                                     : isInProgress
-                                    ? 'text-[#D97706] dark:text-[#F59E0B] font-medium'
+                                    ? 'text-[#B45309] dark:text-[#F59E0B] font-medium'
                                     : ''
                                 }
                               >
@@ -409,10 +436,10 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                             <button
                               type="button"
                               onClick={() => onNavigateModule(item.connectedModule)}
-                              className="px-2.5 py-1 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FAF9F6] dark:bg-[#111113] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded transition-colors flex items-center gap-1 whitespace-nowrap"
+                              className="px-2.5 py-1 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FAF9F6] dark:bg-[#111113] hover:bg-[#F4F2ED] dark:hover:bg-[#222226] text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#FAFAFA] rounded transition-colors flex items-center gap-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                             >
                               <span>Open {item.connectedModule}</span>
-                              <ArrowUpRight className="w-3 h-3" />
+                              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                             </button>
 
                             <button
@@ -422,9 +449,9 @@ export const RoadmapModule: React.FC<RoadmapModuleProps> = ({
                                   `Explain why "${item.title}" matters for my ${activeTrack?.name ?? ''} North Star right now.`
                                 )
                               }
-                              className="px-2.5 py-1 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:border-[#D97706] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] rounded transition-colors flex items-center gap-1 whitespace-nowrap"
+                              className="px-2.5 py-1 border border-[#E4E4E7] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#18181B] hover:border-[#B45309] text-[11px] font-medium text-[#18181B] dark:text-[#FAFAFA] rounded transition-colors flex items-center gap-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-400"
                             >
-                              <HelpCircle className="w-3 h-3 text-[#D97706] dark:text-[#F59E0B]" />
+                              <HelpCircle className="w-3 h-3 text-[#B45309] dark:text-[#F59E0B]" aria-hidden="true" />
                               <span>Why?</span>
                             </button>
                           </div>
