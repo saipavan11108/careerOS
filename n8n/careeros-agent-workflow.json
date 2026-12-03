@@ -1,0 +1,355 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "careeros-agent",
+        "responseMode": "responseNode",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        16
+      ],
+      "id": "7cd85838-d5b4-4ad8-9b8a-5b308dfe97e3",
+      "name": "Webhook",
+      "webhookId": "5149a4b3-a688-4ebb-9ef4-b35c997b37a9"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.event_type }}",
+                    "rightValue": "DISCOVER_TRACK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4efaba8d-719b-4f0e-b82b-686358befc15"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1bed28a2-a91e-452b-87cd-121cb332bab5",
+                    "leftValue": "={{ $json.body.event_type }}",
+                    "rightValue": "PROJECT_SHIPPED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9196f539-66ea-4d81-aaf0-1e1a1517e4a9",
+                    "leftValue": "={{ $json.body.event_type }}",
+                    "rightValue": "AGENT_CHAT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c18560dd-6c29-4c7b-94a8-a505b0ae28ab",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 2.5 Flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are the CareerOS Clarity Engine. Based on this student's input: {{ JSON.stringify($json.body.payload) }}\n\nReturn ONLY valid raw JSON (no markdown fences, no backticks) with this exact structure:\n{\n  \"recommended_track\": \"string\",\n  \"fit_score\": 88,\n  \"roadmap_milestones\": [\n    { \"id\": \"m1\", \"phase\": \"Foundation\", \"title\": \"string\", \"skills_unlocked\": [\"string\"] },\n    { \"id\": \"m2\", \"phase\": \"Build\", \"title\": \"string\", \"skills_unlocked\": [\"string\"] },\n    { \"id\": \"m3\", \"phase\": \"Ship\", \"title\": \"string\", \"skills_unlocked\": [\"string\"] }\n  ],\n  \"agent_message\": \"Short encouraging summary explaining why this track fits.\"\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -176
+      ],
+      "id": "a98c2b6d-2c39-4a53-a828-b15633068076",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T7h2ZN4W1t8a5nWf",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 2.5 Flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=(PROJECT_SHIPPED): Instruct Gemini to take {{ JSON.stringify($json.body.payload) }} (project title & repo) and return JSON with \"resume_bullets\" (3 STAR-method bullets), \"new_readiness_score\" (number +8 higher than {{ $json.body.student_state.readiness_score }}), and \"agent_message\"."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        16
+      ],
+      "id": "3193de4c-6b66-4bb3-841e-796657263b97",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T7h2ZN4W1t8a5nWf",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 2.5 Flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=(AGENT_CHAT): Pass {{ $json.body.payload.message }} and {{ JSON.stringify($json.body.student_state) }} into Gemini, returning JSON with \"reply\" and \"recommended_actions\" (array of { \"action_type\": \"ADD_SKILL\", \"label\": \"string\", \"value\": \"string\" })."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        224
+      ],
+      "id": "3dc4462f-5988-4c4e-985d-bc9b03019dc2",
+      "name": "Message a model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "T7h2ZN4W1t8a5nWf",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json.content?.parts?.[0]?.text || $input.first().json.text || \"{}\";\nconst cleaned = rawText.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\nlet parsedData;\ntry {\n  parsedData = JSON.parse(cleaned);\n} catch (e) {\n  parsedData = { error: \"Parse fallback\", raw: cleaned };\n}\n\nreturn [{ json: { status: \"success\", data: parsedData } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        16
+      ],
+      "id": "f6599b6d-852e-4dea-bb1f-1333559e0c9c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1008,
+        16
+      ],
+      "id": "2c83263b-66a8-42f5-a439-9691c2159f05",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ee1acae4-ae7e-4635-a935-b064efdbe7ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4f0b442d29004120603708b1596f8590b45d16050c8b18f96fc110ac4b7d123a"
+  },
+  "nodeGroups": [],
+  "id": "7fhZQqhls85PkYOE",
+  "tags": []
+}
