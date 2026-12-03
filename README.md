@@ -12,3 +12,9 @@
 ```bash
 npm install
 npm test
+5. **Preview your formatting (Optional):** Click the **Preview** tab at the top-left of the editor box to verify the table renders cleanly.
+6. **Save the file:**
+   * Click the green **Commit changes...** button in the top-right corner.
+   * In the popup window, leave the default message (`Update README.md`) and click **Commit changes**.
+
+Once committed, your `README.md` is ready—go ahead and re-submit your repository on **Hack2skill**!
